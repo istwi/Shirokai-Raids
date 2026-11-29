@@ -1,49 +1,46 @@
-# Validação executada
+# Validação da versão 0.1.35-rewards.1
 
-## Rede
+Verificação realizada em 29/11/2026, Java 21, Minecraft 1.21.1,
+Fabric Loader 0.17.2, Fabric API 0.116.6 e Cobblemon 1.8.3.
 
-Nova instância com política restrita atual, `observations_current: true` e estado `enforced`. Os domínios abaixo constam da política efetiva.
+## Código e distribuição
 
-| URL exata | Resultado |
-| --- | --- |
-| https://maven.fabricmc.net/net/fabricmc/fabric-loader/maven-metadata.xml | HTTP 200 |
-| https://api.modrinth.com/v2/project/cobblemon/version | HTTP 200 |
-| https://artefacts.cobblemon.com/releases/com/cobblemon/fabric/maven-metadata.xml | HTTP 200 |
-| https://maven.impactdev.net/repository/development/ | HTTP 200 |
+- Compilação direta: `./gradlew clean build`.
+- 192 testes JUnit passaram, sem falhas ou testes ignorados.
+- `scripts/verify_jar.py --version 0.1.35-rewards.1`: metadados, Java 21,
+  mixins e ausência de classes de teste no produto verificados.
+- Comparação estrutural com a distribuição escolhida: mesmos 154 nomes de classes,
+  campos e métodos não sintéticos, com os mesmos descritores e acessos.
+- O JAR em `releases/` permanece o original, byte a byte; SHA-256 em `SHA256SUMS`.
+  Uma recompilação não é declarada idêntica em bytecode ao original.
 
-Não houve 403 nesses quatro testes. O POM e o JAR exatos do Cobblemon 1.8.3 foram resolvidos pelo Maven oficial; portanto, não há evidência atual de erro de coordenada Maven nesses artefatos. HTTP 200 no índice ImpactDev isoladamente não comprova a existência de um artefato específico lá; foi utilizado o Maven artefacts.cobblemon.com.
+## Servidor Fabric com Cobblemon e jogadores simulados
 
-Novos destinos retornaram `CONNECT tunnel failed, response 403` antes do TLS, e não estão na política ativa:
+- Controles automáticos: 31 verificações aprovadas, incluindo permissões,
+  persistência da configuração e preservação de eventos em andamento.
+- Retorno/spawn: 50 verificações aprovadas.
+- Recuperação de recibos: 18 verificações aprovadas, incluindo entrega automática,
+  prevenção de duplicação e preservação da incerteza quando falta comprovação.
+  O teste foi atualizado para a política automática já presente no JAR 0.1.35.
+- O cenário completo de captura não foi concluído: depende do mod externo
+  CRZQuiz, ausente no ambiente (`ClassNotFoundException: CRZquizMod`).
+  Não é contado como teste aprovado.
 
-- https://launchermeta.mojang.com/mc/game/version_manifest_v2.json
-- https://api.minecraftservices.com/publickeys
-- https://sessionserver.mojang.com/
+## Simulador de batalha
 
-Esses são bloqueios do proxy/política do ambiente, não respostas 403 do servidor remoto nem erros de coordenada Maven. O instalador foi executado sem download automático do Minecraft; o server.jar veio do cache Gradle e foi validado pelo SHA-1 do manifesto Mojang oficial obtido via piston-meta. A autenticação online ainda precisa dos destinos adicionais.
+- Auditoria do Showdown oficial: 8 verificações aprovadas.
+- Adaptador embarcado: 15 verificações aprovadas.
+- Callbacks isolados: 8 verificações aprovadas.
+- Motor real com hook: 6 verificações aprovadas.
+- Três sessões Showdown reais com coordenador Java: entrada tardia, PP,
+  replay, saída isolada, HP global, overkill e encerramento único aprovados.
 
-## Build e testes
+Não foram usados clientes Minecraft reais. Não foram medidos 100 jogadores,
+integração Java/Graal em produção ou compatibilidade com todos os mods externos.
+A comparação de API e os cenários acima não provam equivalência de todo comportamento.
 
-- Gradle 8.14.3, distribuição verificada pelo SHA-256 oficial.
-- Wrapper substituído pelo binário exato do repositório oficial Gradle v8.14.3: SHA-256 `7d3a4ac4de1c32b59bc6a4eb8ecb8e612ccd0cf1ae1e99f66902da64df296172`.
-- JDK Eclipse Temurin 21.0.13+9, arquivo verificado pelo checksum oficial. O runtime Java original não continha javac.
-- Truststore da sessão preservado. Nenhuma verificação TLS, assinatura ou checksum foi desativada.
-- `gradlew build`: passou. Treze testes executados, zero falhas/erros: seis de estado e combate, três de tipos/recompensas, quatro de persistência/configuração.
-- `scripts/verify_jar.py`: passou; metadados Fabric, versão, dependência Cobblemon, classes Java 21 e SHA-256 conferidos.
-- Scripts shell conferidos com bash -n; os workflows YAML foram carregados. Isso não substitui execução do GitHub Actions.
-- `scripts/setup-cloud.sh` e `scripts/prepare-test-server.sh` executados com sucesso.
+## Limpeza do repositório
 
-## Teste funcional de servidor
-
-O JAR distribuível inicializou com Cobblemon real em servidor dedicado. Foram executados pelo console:
-
-- Criação de Rayquaza com HP virtual 10.000.000 e UUID persistido.
-- NBT Unbattleable = 1b.
-- Recusa de dano Minecraft externo (HP da entidade permaneceu 61.0f).
-- Recusa de uma segunda raid ativa.
-- Encerramento administrativo com remoção do boss.
-- Reinício do servidor e novo spawn.
-- Encerramento por tempo em configuração temporária de 30 segundos, remoção do boss e preservação do agendamento.
-
-O teste não incluiu jogadores. Captura real, combate simultâneo, recompensas, LuckPerms e servidor Windows permanecem não validados. Os testes Windows estão configurados no CI, não foram executados localmente. Nenhum aceite de v1.0.0 foi criado.
-
-Avisos upstream de mixins opcionais e datafixers foram observados no Cobblemon, mas não impediram inicialização. O modo dev gradlew runServer falha por metadados Kotlin remapeados; o fluxo do JAR de produção foi validado. Consulte as limitações em ARQUITETURA.md.
+O histórico e as tags são preservados. O backup anterior à limpeza foi salvo
+em Git bundle completo e verificado fora da árvore publicada.
+A árvore atual guarda apenas a distribuição selecionada em `releases/`.

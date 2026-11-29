@@ -54,7 +54,7 @@ for group,artifact,version in [('com.cobblemon','fabric','1.8.3+1.21.1'),('net.f
     assert len(jars)==1,(artifact,jars)
     shutil.copy2(jars[0],mods/jars[0].name)
 version=next(line.split('=',1)[1] for line in Path('gradle.properties').read_text().splitlines() if line.startswith('mod_version='))
-jar=Path(f'build/libs/Shirokai-Raids-{version}-fabric-1.21.1.jar')
+jar=Path(f'build/libs/Zorykai-Raids-{version}-fabric-1.21.1.jar')
 for previous in mods.glob('Shirokai-Raids-*.jar'):
     if previous.name == jar.name:
         continue

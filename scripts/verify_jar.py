@@ -11,7 +11,7 @@ p.add_argument('--version', required=True)
 a = p.parse_args()
 if not re.fullmatch(r'\d+\.\d+\.\d+(?:-[a-zA-Z0-9.-]+)?', a.version):
     raise SystemExit('Versão inválida')
-jar = Path(f'build/libs/Shirokai-Raids-{a.version}-fabric-1.21.1.jar')
+jar = Path(f'build/libs/Zorykai-Raids-{a.version}-fabric-1.21.1.jar')
 with zipfile.ZipFile(jar) as z:
     meta = json.loads(z.read('fabric.mod.json'))
     assert meta['id'] == 'shirokai_raids'

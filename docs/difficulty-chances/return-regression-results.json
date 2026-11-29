@@ -1,0 +1,8 @@
+{
+  "checks": 50,
+  "passed": true,
+  "guard": false,
+  "message": "Native return/spawn recovery passed",
+  "realClients": 0,
+  "essentials": false
+}

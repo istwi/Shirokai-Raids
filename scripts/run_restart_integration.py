@@ -24,7 +24,7 @@ for jar in (base/'mods').glob('*.jar'):
     if not jar.name.startswith('Shirokai-Raids-'):
         shutil.copy2(jar, root/'mods'/jar.name)
 version = next(line.split('=', 1)[1] for line in (repository/'gradle.properties').read_text().splitlines() if line.startswith('mod_version='))
-for jar in (repository/f'build/libs/Shirokai-Raids-{version}-fabric-1.21.1.jar', repository/'build/integration/shirokai-raids-integration.jar'):
+for jar in (repository/f'build/libs/Zorykai-Raids-{version}-fabric-1.21.1.jar', repository/'build/integration/shirokai-raids-integration.jar'):
     shutil.copy2(jar, root/'mods'/jar.name)
 shutil.copy2(base/'eula.txt', root/'eula.txt')
 (root/'server.properties').write_text('server-ip=127.0.0.1\nserver-port=25566\nview-distance=3\nsimulation-distance=3\nlevel-type=minecraft:flat\ngenerate-structures=false\n')

@@ -1,0 +1,179 @@
+{
+  "pools": {
+    "normal": [
+      {
+        "id": "normal_bonus_dollars",
+        "type": "currency",
+        "reference": "impactor:dollars",
+        "minimum": 4000,
+        "maximum": 10000,
+        "chance": 1.0,
+        "weight": 1,
+        "baseMultiplier": 0.125,
+        "damageMultiplier": 1.5
+      },
+      {
+        "id": "normal_bonus_tokens",
+        "type": "currency",
+        "reference": "impactor:tokens",
+        "minimum": 5,
+        "maximum": 10,
+        "chance": 1.0,
+        "weight": 1,
+        "baseMultiplier": 0.125,
+        "damageMultiplier": 1.5
+      },
+      {
+        "id": "normal_bonus_fragment",
+        "type": "fragment",
+        "reference": "caixa_inicial_rara",
+        "minimum": 1,
+        "maximum": 1,
+        "chance": 0.0075,
+        "weight": 1,
+        "baseMultiplier": 0.125,
+        "damageMultiplier": 1.5
+      }
+    ],
+    "raro": [
+      {
+        "id": "raro_bonus_dollars",
+        "type": "currency",
+        "reference": "impactor:dollars",
+        "minimum": 6000,
+        "maximum": 15000,
+        "chance": 1.0,
+        "weight": 1,
+        "baseMultiplier": 0.125,
+        "damageMultiplier": 1.5
+      },
+      {
+        "id": "raro_bonus_tokens",
+        "type": "currency",
+        "reference": "impactor:tokens",
+        "minimum": 8,
+        "maximum": 15,
+        "chance": 1.0,
+        "weight": 1,
+        "baseMultiplier": 0.125,
+        "damageMultiplier": 1.5
+      },
+      {
+        "id": "raro_bonus_fragment",
+        "type": "fragment",
+        "reference": "caixa_inicial_rara",
+        "minimum": 1,
+        "maximum": 1,
+        "chance": 0.0075,
+        "weight": 1,
+        "baseMultiplier": 0.125,
+        "damageMultiplier": 1.5
+      }
+    ],
+    "epico": [
+      {
+        "id": "epico_bonus_dollars",
+        "type": "currency",
+        "reference": "impactor:dollars",
+        "minimum": 10000,
+        "maximum": 25000,
+        "chance": 1.0,
+        "weight": 1,
+        "baseMultiplier": 0.125,
+        "damageMultiplier": 1.5
+      },
+      {
+        "id": "epico_bonus_tokens",
+        "type": "currency",
+        "reference": "impactor:tokens",
+        "minimum": 10,
+        "maximum": 20,
+        "chance": 1.0,
+        "weight": 1,
+        "baseMultiplier": 0.125,
+        "damageMultiplier": 1.5
+      },
+      {
+        "id": "epico_bonus_fragment",
+        "type": "fragment",
+        "reference": "caixa_epica",
+        "minimum": 1,
+        "maximum": 1,
+        "chance": 0.0075,
+        "weight": 1,
+        "baseMultiplier": 0.125,
+        "damageMultiplier": 1.5
+      }
+    ],
+    "lendario": [
+      {
+        "id": "lendario_bonus_dollars",
+        "type": "currency",
+        "reference": "impactor:dollars",
+        "minimum": 15000,
+        "maximum": 40000,
+        "chance": 1.0,
+        "weight": 1,
+        "baseMultiplier": 0.125,
+        "damageMultiplier": 1.5
+      },
+      {
+        "id": "lendario_bonus_tokens",
+        "type": "currency",
+        "reference": "impactor:tokens",
+        "minimum": 15,
+        "maximum": 25,
+        "chance": 1.0,
+        "weight": 1,
+        "baseMultiplier": 0.125,
+        "damageMultiplier": 1.5
+      },
+      {
+        "id": "lendario_bonus_fragment",
+        "type": "fragment",
+        "reference": "caixa_paradoxo",
+        "minimum": 1,
+        "maximum": 2,
+        "chance": 0.005,
+        "weight": 1,
+        "baseMultiplier": 0.125,
+        "damageMultiplier": 1.5
+      }
+    ],
+    "supremo": [
+      {
+        "id": "supremo_bonus_dollars",
+        "type": "currency",
+        "reference": "impactor:dollars",
+        "minimum": 25000,
+        "maximum": 60000,
+        "chance": 1.0,
+        "weight": 1,
+        "baseMultiplier": 0.125,
+        "damageMultiplier": 1.5
+      },
+      {
+        "id": "supremo_bonus_tokens",
+        "type": "currency",
+        "reference": "impactor:tokens",
+        "minimum": 20,
+        "maximum": 35,
+        "chance": 1.0,
+        "weight": 1,
+        "baseMultiplier": 0.125,
+        "damageMultiplier": 1.5
+      },
+      {
+        "id": "supremo_bonus_fragment",
+        "type": "fragment",
+        "reference": "caixa_ultra_beasts",
+        "minimum": 1,
+        "maximum": 1,
+        "chance": 0.0025,
+        "weight": 1,
+        "baseMultiplier": 0.125,
+        "damageMultiplier": 1.5
+      }
+    ]
+  }
+}

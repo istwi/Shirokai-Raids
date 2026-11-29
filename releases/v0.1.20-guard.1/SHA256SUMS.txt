@@ -1,1 +1,0 @@
-3f7b66df88d7c9bd3b6d545943b5976b2d656cc9a057f241f8f0a312d908993b  Shirokai-Raids-0.1.20-guard.1-fabric-1.21.1.jar

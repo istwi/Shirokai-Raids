@@ -11,8 +11,12 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 /** A missed raid throw consumes an attempt; Cobblemon must not refund a normal ball. */
 @Mixin(Entity.class)
 public abstract class RaidBallRefundMixin {
-    @Inject(method="spawnAtLocation(Lnet/minecraft/world/level/ItemLike;)Lnet/minecraft/world/entity/item/ItemEntity;", at=@At("HEAD"), cancellable=true)
-    private void shirokaiRefund(ItemLike item, CallbackInfoReturnable<ItemEntity> cir) {
-        if (((Entity)(Object)this).getTags().contains(RaidCapture.BALL_TAG)) cir.setReturnValue(null);
-    }
+  @Inject(
+      method =
+          "spawnAtLocation(Lnet/minecraft/world/level/ItemLike;)Lnet/minecraft/world/entity/item/ItemEntity;",
+      at = @At("HEAD"),
+      cancellable = true)
+  private void shirokaiRefund(ItemLike item, CallbackInfoReturnable<ItemEntity> cir) {
+    if (((Entity) (Object) this).getTags().contains(RaidCapture.BALL_TAG)) cir.setReturnValue(null);
+  }
 }

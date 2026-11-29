@@ -1,0 +1,1844 @@
+{
+  "pools": {
+    "normal": [
+      {
+        "id": "normal_dollars",
+        "type": "currency",
+        "reference": "impactor:dollars",
+        "minimum": 8000,
+        "maximum": 20000,
+        "chance": 1.0
+      },
+      {
+        "id": "normal_tokens",
+        "type": "currency",
+        "reference": "impactor:tokens",
+        "minimum": 5,
+        "maximum": 12,
+        "chance": 1.0
+      },
+      {
+        "id": "normal_fragment",
+        "type": "fragment",
+        "reference": "caixa_inicial_rara",
+        "minimum": 1,
+        "maximum": 1,
+        "chance": 0.0075,
+        "baseMultiplier": 1.0,
+        "damageMultiplier": 0
+      },
+      {
+        "id": "normal_rare_exp_candy_l",
+        "type": "item",
+        "reference": "cobblemon:exp_candy_l",
+        "minimum": 5,
+        "maximum": 5,
+        "chance": 0.05,
+        "baseMultiplier": 1.0,
+        "damageMultiplier": 0
+      },
+      {
+        "id": "normal_rare_rare_candy",
+        "type": "item",
+        "reference": "cobblemon:rare_candy",
+        "minimum": 5,
+        "maximum": 5,
+        "chance": 0.025,
+        "baseMultiplier": 1.0,
+        "damageMultiplier": 0
+      },
+      {
+        "id": "normal_rare_normal_gem",
+        "type": "item",
+        "reference": "cobblemon:normal_gem",
+        "minimum": 1,
+        "maximum": 1,
+        "chance": 0.0225,
+        "baseMultiplier": 1.0,
+        "damageMultiplier": 0
+      },
+      {
+        "id": "normal_rare_fire_gem",
+        "type": "item",
+        "reference": "cobblemon:fire_gem",
+        "minimum": 1,
+        "maximum": 1,
+        "chance": 0.0225,
+        "baseMultiplier": 1.0,
+        "damageMultiplier": 0
+      },
+      {
+        "id": "normal_rare_water_gem",
+        "type": "item",
+        "reference": "cobblemon:water_gem",
+        "minimum": 1,
+        "maximum": 1,
+        "chance": 0.0225,
+        "baseMultiplier": 1.0,
+        "damageMultiplier": 0
+      },
+      {
+        "id": "normal_rare_electric_gem",
+        "type": "item",
+        "reference": "cobblemon:electric_gem",
+        "minimum": 1,
+        "maximum": 1,
+        "chance": 0.0225,
+        "baseMultiplier": 1.0,
+        "damageMultiplier": 0
+      },
+      {
+        "id": "normal_rare_grass_gem",
+        "type": "item",
+        "reference": "cobblemon:grass_gem",
+        "minimum": 1,
+        "maximum": 1,
+        "chance": 0.0225,
+        "baseMultiplier": 1.0,
+        "damageMultiplier": 0
+      },
+      {
+        "id": "normal_rare_ice_gem",
+        "type": "item",
+        "reference": "cobblemon:ice_gem",
+        "minimum": 1,
+        "maximum": 1,
+        "chance": 0.0225,
+        "baseMultiplier": 1.0,
+        "damageMultiplier": 0
+      },
+      {
+        "id": "normal_rare_fighting_gem",
+        "type": "item",
+        "reference": "cobblemon:fighting_gem",
+        "minimum": 1,
+        "maximum": 1,
+        "chance": 0.0225,
+        "baseMultiplier": 1.0,
+        "damageMultiplier": 0
+      },
+      {
+        "id": "normal_rare_poison_gem",
+        "type": "item",
+        "reference": "cobblemon:poison_gem",
+        "minimum": 1,
+        "maximum": 1,
+        "chance": 0.0225,
+        "baseMultiplier": 1.0,
+        "damageMultiplier": 0
+      },
+      {
+        "id": "normal_rare_ground_gem",
+        "type": "item",
+        "reference": "cobblemon:ground_gem",
+        "minimum": 1,
+        "maximum": 1,
+        "chance": 0.0225,
+        "baseMultiplier": 1.0,
+        "damageMultiplier": 0
+      },
+      {
+        "id": "normal_rare_flying_gem",
+        "type": "item",
+        "reference": "cobblemon:flying_gem",
+        "minimum": 1,
+        "maximum": 1,
+        "chance": 0.0225,
+        "baseMultiplier": 1.0,
+        "damageMultiplier": 0
+      },
+      {
+        "id": "normal_rare_psychic_gem",
+        "type": "item",
+        "reference": "cobblemon:psychic_gem",
+        "minimum": 1,
+        "maximum": 1,
+        "chance": 0.0225,
+        "baseMultiplier": 1.0,
+        "damageMultiplier": 0
+      },
+      {
+        "id": "normal_rare_bug_gem",
+        "type": "item",
+        "reference": "cobblemon:bug_gem",
+        "minimum": 1,
+        "maximum": 1,
+        "chance": 0.0225,
+        "baseMultiplier": 1.0,
+        "damageMultiplier": 0
+      },
+      {
+        "id": "normal_rare_rock_gem",
+        "type": "item",
+        "reference": "cobblemon:rock_gem",
+        "minimum": 1,
+        "maximum": 1,
+        "chance": 0.0225,
+        "baseMultiplier": 1.0,
+        "damageMultiplier": 0
+      },
+      {
+        "id": "normal_rare_ghost_gem",
+        "type": "item",
+        "reference": "cobblemon:ghost_gem",
+        "minimum": 1,
+        "maximum": 1,
+        "chance": 0.0225,
+        "baseMultiplier": 1.0,
+        "damageMultiplier": 0
+      },
+      {
+        "id": "normal_rare_dragon_gem",
+        "type": "item",
+        "reference": "cobblemon:dragon_gem",
+        "minimum": 1,
+        "maximum": 1,
+        "chance": 0.0225,
+        "baseMultiplier": 1.0,
+        "damageMultiplier": 0
+      },
+      {
+        "id": "normal_rare_dark_gem",
+        "type": "item",
+        "reference": "cobblemon:dark_gem",
+        "minimum": 1,
+        "maximum": 1,
+        "chance": 0.0225,
+        "baseMultiplier": 1.0,
+        "damageMultiplier": 0
+      },
+      {
+        "id": "normal_rare_steel_gem",
+        "type": "item",
+        "reference": "cobblemon:steel_gem",
+        "minimum": 1,
+        "maximum": 1,
+        "chance": 0.0225,
+        "baseMultiplier": 1.0,
+        "damageMultiplier": 0
+      },
+      {
+        "id": "normal_rare_fairy_gem",
+        "type": "item",
+        "reference": "cobblemon:fairy_gem",
+        "minimum": 1,
+        "maximum": 1,
+        "chance": 0.0225,
+        "baseMultiplier": 1.0,
+        "damageMultiplier": 0
+      },
+      {
+        "id": "normal_rare_leftovers",
+        "type": "item",
+        "reference": "cobblemon:leftovers",
+        "minimum": 1,
+        "maximum": 1,
+        "chance": 0.0175,
+        "baseMultiplier": 1.0,
+        "damageMultiplier": 0
+      },
+      {
+        "id": "normal_rare_choice_band",
+        "type": "item",
+        "reference": "cobblemon:choice_band",
+        "minimum": 1,
+        "maximum": 1,
+        "chance": 0.0175,
+        "baseMultiplier": 1.0,
+        "damageMultiplier": 0
+      },
+      {
+        "id": "normal_rare_choice_specs",
+        "type": "item",
+        "reference": "cobblemon:choice_specs",
+        "minimum": 1,
+        "maximum": 1,
+        "chance": 0.0175,
+        "baseMultiplier": 1.0,
+        "damageMultiplier": 0
+      },
+      {
+        "id": "normal_rare_choice_scarf",
+        "type": "item",
+        "reference": "cobblemon:choice_scarf",
+        "minimum": 1,
+        "maximum": 1,
+        "chance": 0.0175,
+        "baseMultiplier": 1.0,
+        "damageMultiplier": 0
+      },
+      {
+        "id": "normal_rare_life_orb",
+        "type": "item",
+        "reference": "cobblemon:life_orb",
+        "minimum": 1,
+        "maximum": 1,
+        "chance": 0.0175,
+        "baseMultiplier": 1.0,
+        "damageMultiplier": 0
+      },
+      {
+        "id": "normal_rare_focus_sash",
+        "type": "item",
+        "reference": "cobblemon:focus_sash",
+        "minimum": 1,
+        "maximum": 1,
+        "chance": 0.0175,
+        "baseMultiplier": 1.0,
+        "damageMultiplier": 0
+      },
+      {
+        "id": "normal_rare_assault_vest",
+        "type": "item",
+        "reference": "cobblemon:assault_vest",
+        "minimum": 1,
+        "maximum": 1,
+        "chance": 0.0175,
+        "baseMultiplier": 1.0,
+        "damageMultiplier": 0
+      },
+      {
+        "id": "normal_rare_rocky_helmet",
+        "type": "item",
+        "reference": "cobblemon:rocky_helmet",
+        "minimum": 1,
+        "maximum": 1,
+        "chance": 0.0175,
+        "baseMultiplier": 1.0,
+        "damageMultiplier": 0
+      },
+      {
+        "id": "normal_rare_weakness_policy",
+        "type": "item",
+        "reference": "cobblemon:weakness_policy",
+        "minimum": 1,
+        "maximum": 1,
+        "chance": 0.0175,
+        "baseMultiplier": 1.0,
+        "damageMultiplier": 0
+      },
+      {
+        "id": "normal_rare_expert_belt",
+        "type": "item",
+        "reference": "cobblemon:expert_belt",
+        "minimum": 1,
+        "maximum": 1,
+        "chance": 0.0175,
+        "baseMultiplier": 1.0,
+        "damageMultiplier": 0
+      },
+      {
+        "id": "normal_rare_air_balloon",
+        "type": "item",
+        "reference": "cobblemon:air_balloon",
+        "minimum": 1,
+        "maximum": 1,
+        "chance": 0.0175,
+        "baseMultiplier": 1.0,
+        "damageMultiplier": 0
+      },
+      {
+        "id": "normal_rare_eviolite",
+        "type": "item",
+        "reference": "cobblemon:eviolite",
+        "minimum": 1,
+        "maximum": 1,
+        "chance": 0.0175,
+        "baseMultiplier": 1.0,
+        "damageMultiplier": 0
+      },
+      {
+        "id": "normal_rare_heavy_duty_boots",
+        "type": "item",
+        "reference": "cobblemon:heavy_duty_boots",
+        "minimum": 1,
+        "maximum": 1,
+        "chance": 0.0175,
+        "baseMultiplier": 1.0,
+        "damageMultiplier": 0
+      },
+      {
+        "id": "normal_rare_sitrus_berry",
+        "type": "item",
+        "reference": "cobblemon:sitrus_berry",
+        "minimum": 1,
+        "maximum": 1,
+        "chance": 0.0625,
+        "baseMultiplier": 1.0,
+        "damageMultiplier": 0
+      }
+    ],
+    "raro": [
+      {
+        "id": "raro_dollars",
+        "type": "currency",
+        "reference": "impactor:dollars",
+        "minimum": 15000,
+        "maximum": 35000,
+        "chance": 1.0
+      },
+      {
+        "id": "raro_tokens",
+        "type": "currency",
+        "reference": "impactor:tokens",
+        "minimum": 8,
+        "maximum": 18,
+        "chance": 1.0
+      },
+      {
+        "id": "raro_fragment",
+        "type": "fragment",
+        "reference": "caixa_inicial_rara",
+        "minimum": 1,
+        "maximum": 1,
+        "chance": 0.0075,
+        "baseMultiplier": 0.6666666666666666,
+        "damageMultiplier": 0
+      },
+      {
+        "id": "raro_rare_exp_candy_l",
+        "type": "item",
+        "reference": "cobblemon:exp_candy_l",
+        "minimum": 5,
+        "maximum": 5,
+        "chance": 0.0625,
+        "baseMultiplier": 1.0,
+        "damageMultiplier": 0
+      },
+      {
+        "id": "raro_rare_rare_candy",
+        "type": "item",
+        "reference": "cobblemon:rare_candy",
+        "minimum": 5,
+        "maximum": 5,
+        "chance": 0.03,
+        "baseMultiplier": 1.0,
+        "damageMultiplier": 0
+      },
+      {
+        "id": "raro_rare_normal_gem",
+        "type": "item",
+        "reference": "cobblemon:normal_gem",
+        "minimum": 1,
+        "maximum": 1,
+        "chance": 0.025,
+        "baseMultiplier": 1.0,
+        "damageMultiplier": 0
+      },
+      {
+        "id": "raro_rare_fire_gem",
+        "type": "item",
+        "reference": "cobblemon:fire_gem",
+        "minimum": 1,
+        "maximum": 1,
+        "chance": 0.025,
+        "baseMultiplier": 1.0,
+        "damageMultiplier": 0
+      },
+      {
+        "id": "raro_rare_water_gem",
+        "type": "item",
+        "reference": "cobblemon:water_gem",
+        "minimum": 1,
+        "maximum": 1,
+        "chance": 0.025,
+        "baseMultiplier": 1.0,
+        "damageMultiplier": 0
+      },
+      {
+        "id": "raro_rare_electric_gem",
+        "type": "item",
+        "reference": "cobblemon:electric_gem",
+        "minimum": 1,
+        "maximum": 1,
+        "chance": 0.025,
+        "baseMultiplier": 1.0,
+        "damageMultiplier": 0
+      },
+      {
+        "id": "raro_rare_grass_gem",
+        "type": "item",
+        "reference": "cobblemon:grass_gem",
+        "minimum": 1,
+        "maximum": 1,
+        "chance": 0.025,
+        "baseMultiplier": 1.0,
+        "damageMultiplier": 0
+      },
+      {
+        "id": "raro_rare_ice_gem",
+        "type": "item",
+        "reference": "cobblemon:ice_gem",
+        "minimum": 1,
+        "maximum": 1,
+        "chance": 0.025,
+        "baseMultiplier": 1.0,
+        "damageMultiplier": 0
+      },
+      {
+        "id": "raro_rare_fighting_gem",
+        "type": "item",
+        "reference": "cobblemon:fighting_gem",
+        "minimum": 1,
+        "maximum": 1,
+        "chance": 0.025,
+        "baseMultiplier": 1.0,
+        "damageMultiplier": 0
+      },
+      {
+        "id": "raro_rare_poison_gem",
+        "type": "item",
+        "reference": "cobblemon:poison_gem",
+        "minimum": 1,
+        "maximum": 1,
+        "chance": 0.025,
+        "baseMultiplier": 1.0,
+        "damageMultiplier": 0
+      },
+      {
+        "id": "raro_rare_ground_gem",
+        "type": "item",
+        "reference": "cobblemon:ground_gem",
+        "minimum": 1,
+        "maximum": 1,
+        "chance": 0.025,
+        "baseMultiplier": 1.0,
+        "damageMultiplier": 0
+      },
+      {
+        "id": "raro_rare_flying_gem",
+        "type": "item",
+        "reference": "cobblemon:flying_gem",
+        "minimum": 1,
+        "maximum": 1,
+        "chance": 0.025,
+        "baseMultiplier": 1.0,
+        "damageMultiplier": 0
+      },
+      {
+        "id": "raro_rare_psychic_gem",
+        "type": "item",
+        "reference": "cobblemon:psychic_gem",
+        "minimum": 1,
+        "maximum": 1,
+        "chance": 0.025,
+        "baseMultiplier": 1.0,
+        "damageMultiplier": 0
+      },
+      {
+        "id": "raro_rare_bug_gem",
+        "type": "item",
+        "reference": "cobblemon:bug_gem",
+        "minimum": 1,
+        "maximum": 1,
+        "chance": 0.025,
+        "baseMultiplier": 1.0,
+        "damageMultiplier": 0
+      },
+      {
+        "id": "raro_rare_rock_gem",
+        "type": "item",
+        "reference": "cobblemon:rock_gem",
+        "minimum": 1,
+        "maximum": 1,
+        "chance": 0.025,
+        "baseMultiplier": 1.0,
+        "damageMultiplier": 0
+      },
+      {
+        "id": "raro_rare_ghost_gem",
+        "type": "item",
+        "reference": "cobblemon:ghost_gem",
+        "minimum": 1,
+        "maximum": 1,
+        "chance": 0.025,
+        "baseMultiplier": 1.0,
+        "damageMultiplier": 0
+      },
+      {
+        "id": "raro_rare_dragon_gem",
+        "type": "item",
+        "reference": "cobblemon:dragon_gem",
+        "minimum": 1,
+        "maximum": 1,
+        "chance": 0.025,
+        "baseMultiplier": 1.0,
+        "damageMultiplier": 0
+      },
+      {
+        "id": "raro_rare_dark_gem",
+        "type": "item",
+        "reference": "cobblemon:dark_gem",
+        "minimum": 1,
+        "maximum": 1,
+        "chance": 0.025,
+        "baseMultiplier": 1.0,
+        "damageMultiplier": 0
+      },
+      {
+        "id": "raro_rare_steel_gem",
+        "type": "item",
+        "reference": "cobblemon:steel_gem",
+        "minimum": 1,
+        "maximum": 1,
+        "chance": 0.025,
+        "baseMultiplier": 1.0,
+        "damageMultiplier": 0
+      },
+      {
+        "id": "raro_rare_fairy_gem",
+        "type": "item",
+        "reference": "cobblemon:fairy_gem",
+        "minimum": 1,
+        "maximum": 1,
+        "chance": 0.025,
+        "baseMultiplier": 1.0,
+        "damageMultiplier": 0
+      },
+      {
+        "id": "raro_rare_leftovers",
+        "type": "item",
+        "reference": "cobblemon:leftovers",
+        "minimum": 1,
+        "maximum": 1,
+        "chance": 0.02,
+        "baseMultiplier": 1.0,
+        "damageMultiplier": 0
+      },
+      {
+        "id": "raro_rare_choice_band",
+        "type": "item",
+        "reference": "cobblemon:choice_band",
+        "minimum": 1,
+        "maximum": 1,
+        "chance": 0.02,
+        "baseMultiplier": 1.0,
+        "damageMultiplier": 0
+      },
+      {
+        "id": "raro_rare_choice_specs",
+        "type": "item",
+        "reference": "cobblemon:choice_specs",
+        "minimum": 1,
+        "maximum": 1,
+        "chance": 0.02,
+        "baseMultiplier": 1.0,
+        "damageMultiplier": 0
+      },
+      {
+        "id": "raro_rare_choice_scarf",
+        "type": "item",
+        "reference": "cobblemon:choice_scarf",
+        "minimum": 1,
+        "maximum": 1,
+        "chance": 0.02,
+        "baseMultiplier": 1.0,
+        "damageMultiplier": 0
+      },
+      {
+        "id": "raro_rare_life_orb",
+        "type": "item",
+        "reference": "cobblemon:life_orb",
+        "minimum": 1,
+        "maximum": 1,
+        "chance": 0.02,
+        "baseMultiplier": 1.0,
+        "damageMultiplier": 0
+      },
+      {
+        "id": "raro_rare_focus_sash",
+        "type": "item",
+        "reference": "cobblemon:focus_sash",
+        "minimum": 1,
+        "maximum": 1,
+        "chance": 0.02,
+        "baseMultiplier": 1.0,
+        "damageMultiplier": 0
+      },
+      {
+        "id": "raro_rare_assault_vest",
+        "type": "item",
+        "reference": "cobblemon:assault_vest",
+        "minimum": 1,
+        "maximum": 1,
+        "chance": 0.02,
+        "baseMultiplier": 1.0,
+        "damageMultiplier": 0
+      },
+      {
+        "id": "raro_rare_rocky_helmet",
+        "type": "item",
+        "reference": "cobblemon:rocky_helmet",
+        "minimum": 1,
+        "maximum": 1,
+        "chance": 0.02,
+        "baseMultiplier": 1.0,
+        "damageMultiplier": 0
+      },
+      {
+        "id": "raro_rare_weakness_policy",
+        "type": "item",
+        "reference": "cobblemon:weakness_policy",
+        "minimum": 1,
+        "maximum": 1,
+        "chance": 0.02,
+        "baseMultiplier": 1.0,
+        "damageMultiplier": 0
+      },
+      {
+        "id": "raro_rare_expert_belt",
+        "type": "item",
+        "reference": "cobblemon:expert_belt",
+        "minimum": 1,
+        "maximum": 1,
+        "chance": 0.02,
+        "baseMultiplier": 1.0,
+        "damageMultiplier": 0
+      },
+      {
+        "id": "raro_rare_air_balloon",
+        "type": "item",
+        "reference": "cobblemon:air_balloon",
+        "minimum": 1,
+        "maximum": 1,
+        "chance": 0.02,
+        "baseMultiplier": 1.0,
+        "damageMultiplier": 0
+      },
+      {
+        "id": "raro_rare_eviolite",
+        "type": "item",
+        "reference": "cobblemon:eviolite",
+        "minimum": 1,
+        "maximum": 1,
+        "chance": 0.02,
+        "baseMultiplier": 1.0,
+        "damageMultiplier": 0
+      },
+      {
+        "id": "raro_rare_heavy_duty_boots",
+        "type": "item",
+        "reference": "cobblemon:heavy_duty_boots",
+        "minimum": 1,
+        "maximum": 1,
+        "chance": 0.02,
+        "baseMultiplier": 1.0,
+        "damageMultiplier": 0
+      },
+      {
+        "id": "raro_rare_sitrus_berry",
+        "type": "item",
+        "reference": "cobblemon:sitrus_berry",
+        "minimum": 1,
+        "maximum": 1,
+        "chance": 0.075,
+        "baseMultiplier": 1.0,
+        "damageMultiplier": 0
+      }
+    ],
+    "epico": [
+      {
+        "id": "epico_dollars",
+        "type": "currency",
+        "reference": "impactor:dollars",
+        "minimum": 25000,
+        "maximum": 50000,
+        "chance": 1.0
+      },
+      {
+        "id": "epico_tokens",
+        "type": "currency",
+        "reference": "impactor:tokens",
+        "minimum": 12,
+        "maximum": 25,
+        "chance": 1.0
+      },
+      {
+        "id": "epico_fragment",
+        "type": "fragment",
+        "reference": "caixa_epica",
+        "minimum": 1,
+        "maximum": 1,
+        "chance": 0.0075,
+        "baseMultiplier": 0.5,
+        "damageMultiplier": 0
+      },
+      {
+        "id": "epico_rare_exp_candy_l",
+        "type": "item",
+        "reference": "cobblemon:exp_candy_l",
+        "minimum": 5,
+        "maximum": 5,
+        "chance": 0.075,
+        "baseMultiplier": 1.0,
+        "damageMultiplier": 0
+      },
+      {
+        "id": "epico_rare_rare_candy",
+        "type": "item",
+        "reference": "cobblemon:rare_candy",
+        "minimum": 5,
+        "maximum": 5,
+        "chance": 0.0375,
+        "baseMultiplier": 1.0,
+        "damageMultiplier": 0
+      },
+      {
+        "id": "epico_rare_normal_gem",
+        "type": "item",
+        "reference": "cobblemon:normal_gem",
+        "minimum": 1,
+        "maximum": 1,
+        "chance": 0.0275,
+        "baseMultiplier": 1.0,
+        "damageMultiplier": 0
+      },
+      {
+        "id": "epico_rare_fire_gem",
+        "type": "item",
+        "reference": "cobblemon:fire_gem",
+        "minimum": 1,
+        "maximum": 1,
+        "chance": 0.0275,
+        "baseMultiplier": 1.0,
+        "damageMultiplier": 0
+      },
+      {
+        "id": "epico_rare_water_gem",
+        "type": "item",
+        "reference": "cobblemon:water_gem",
+        "minimum": 1,
+        "maximum": 1,
+        "chance": 0.0275,
+        "baseMultiplier": 1.0,
+        "damageMultiplier": 0
+      },
+      {
+        "id": "epico_rare_electric_gem",
+        "type": "item",
+        "reference": "cobblemon:electric_gem",
+        "minimum": 1,
+        "maximum": 1,
+        "chance": 0.0275,
+        "baseMultiplier": 1.0,
+        "damageMultiplier": 0
+      },
+      {
+        "id": "epico_rare_grass_gem",
+        "type": "item",
+        "reference": "cobblemon:grass_gem",
+        "minimum": 1,
+        "maximum": 1,
+        "chance": 0.0275,
+        "baseMultiplier": 1.0,
+        "damageMultiplier": 0
+      },
+      {
+        "id": "epico_rare_ice_gem",
+        "type": "item",
+        "reference": "cobblemon:ice_gem",
+        "minimum": 1,
+        "maximum": 1,
+        "chance": 0.0275,
+        "baseMultiplier": 1.0,
+        "damageMultiplier": 0
+      },
+      {
+        "id": "epico_rare_fighting_gem",
+        "type": "item",
+        "reference": "cobblemon:fighting_gem",
+        "minimum": 1,
+        "maximum": 1,
+        "chance": 0.0275,
+        "baseMultiplier": 1.0,
+        "damageMultiplier": 0
+      },
+      {
+        "id": "epico_rare_poison_gem",
+        "type": "item",
+        "reference": "cobblemon:poison_gem",
+        "minimum": 1,
+        "maximum": 1,
+        "chance": 0.0275,
+        "baseMultiplier": 1.0,
+        "damageMultiplier": 0
+      },
+      {
+        "id": "epico_rare_ground_gem",
+        "type": "item",
+        "reference": "cobblemon:ground_gem",
+        "minimum": 1,
+        "maximum": 1,
+        "chance": 0.0275,
+        "baseMultiplier": 1.0,
+        "damageMultiplier": 0
+      },
+      {
+        "id": "epico_rare_flying_gem",
+        "type": "item",
+        "reference": "cobblemon:flying_gem",
+        "minimum": 1,
+        "maximum": 1,
+        "chance": 0.0275,
+        "baseMultiplier": 1.0,
+        "damageMultiplier": 0
+      },
+      {
+        "id": "epico_rare_psychic_gem",
+        "type": "item",
+        "reference": "cobblemon:psychic_gem",
+        "minimum": 1,
+        "maximum": 1,
+        "chance": 0.0275,
+        "baseMultiplier": 1.0,
+        "damageMultiplier": 0
+      },
+      {
+        "id": "epico_rare_bug_gem",
+        "type": "item",
+        "reference": "cobblemon:bug_gem",
+        "minimum": 1,
+        "maximum": 1,
+        "chance": 0.0275,
+        "baseMultiplier": 1.0,
+        "damageMultiplier": 0
+      },
+      {
+        "id": "epico_rare_rock_gem",
+        "type": "item",
+        "reference": "cobblemon:rock_gem",
+        "minimum": 1,
+        "maximum": 1,
+        "chance": 0.0275,
+        "baseMultiplier": 1.0,
+        "damageMultiplier": 0
+      },
+      {
+        "id": "epico_rare_ghost_gem",
+        "type": "item",
+        "reference": "cobblemon:ghost_gem",
+        "minimum": 1,
+        "maximum": 1,
+        "chance": 0.0275,
+        "baseMultiplier": 1.0,
+        "damageMultiplier": 0
+      },
+      {
+        "id": "epico_rare_dragon_gem",
+        "type": "item",
+        "reference": "cobblemon:dragon_gem",
+        "minimum": 1,
+        "maximum": 1,
+        "chance": 0.0275,
+        "baseMultiplier": 1.0,
+        "damageMultiplier": 0
+      },
+      {
+        "id": "epico_rare_dark_gem",
+        "type": "item",
+        "reference": "cobblemon:dark_gem",
+        "minimum": 1,
+        "maximum": 1,
+        "chance": 0.0275,
+        "baseMultiplier": 1.0,
+        "damageMultiplier": 0
+      },
+      {
+        "id": "epico_rare_steel_gem",
+        "type": "item",
+        "reference": "cobblemon:steel_gem",
+        "minimum": 1,
+        "maximum": 1,
+        "chance": 0.0275,
+        "baseMultiplier": 1.0,
+        "damageMultiplier": 0
+      },
+      {
+        "id": "epico_rare_fairy_gem",
+        "type": "item",
+        "reference": "cobblemon:fairy_gem",
+        "minimum": 1,
+        "maximum": 1,
+        "chance": 0.0275,
+        "baseMultiplier": 1.0,
+        "damageMultiplier": 0
+      },
+      {
+        "id": "epico_rare_leftovers",
+        "type": "item",
+        "reference": "cobblemon:leftovers",
+        "minimum": 1,
+        "maximum": 1,
+        "chance": 0.0225,
+        "baseMultiplier": 1.0,
+        "damageMultiplier": 0
+      },
+      {
+        "id": "epico_rare_choice_band",
+        "type": "item",
+        "reference": "cobblemon:choice_band",
+        "minimum": 1,
+        "maximum": 1,
+        "chance": 0.0225,
+        "baseMultiplier": 1.0,
+        "damageMultiplier": 0
+      },
+      {
+        "id": "epico_rare_choice_specs",
+        "type": "item",
+        "reference": "cobblemon:choice_specs",
+        "minimum": 1,
+        "maximum": 1,
+        "chance": 0.0225,
+        "baseMultiplier": 1.0,
+        "damageMultiplier": 0
+      },
+      {
+        "id": "epico_rare_choice_scarf",
+        "type": "item",
+        "reference": "cobblemon:choice_scarf",
+        "minimum": 1,
+        "maximum": 1,
+        "chance": 0.0225,
+        "baseMultiplier": 1.0,
+        "damageMultiplier": 0
+      },
+      {
+        "id": "epico_rare_life_orb",
+        "type": "item",
+        "reference": "cobblemon:life_orb",
+        "minimum": 1,
+        "maximum": 1,
+        "chance": 0.0225,
+        "baseMultiplier": 1.0,
+        "damageMultiplier": 0
+      },
+      {
+        "id": "epico_rare_focus_sash",
+        "type": "item",
+        "reference": "cobblemon:focus_sash",
+        "minimum": 1,
+        "maximum": 1,
+        "chance": 0.0225,
+        "baseMultiplier": 1.0,
+        "damageMultiplier": 0
+      },
+      {
+        "id": "epico_rare_assault_vest",
+        "type": "item",
+        "reference": "cobblemon:assault_vest",
+        "minimum": 1,
+        "maximum": 1,
+        "chance": 0.0225,
+        "baseMultiplier": 1.0,
+        "damageMultiplier": 0
+      },
+      {
+        "id": "epico_rare_rocky_helmet",
+        "type": "item",
+        "reference": "cobblemon:rocky_helmet",
+        "minimum": 1,
+        "maximum": 1,
+        "chance": 0.0225,
+        "baseMultiplier": 1.0,
+        "damageMultiplier": 0
+      },
+      {
+        "id": "epico_rare_weakness_policy",
+        "type": "item",
+        "reference": "cobblemon:weakness_policy",
+        "minimum": 1,
+        "maximum": 1,
+        "chance": 0.0225,
+        "baseMultiplier": 1.0,
+        "damageMultiplier": 0
+      },
+      {
+        "id": "epico_rare_expert_belt",
+        "type": "item",
+        "reference": "cobblemon:expert_belt",
+        "minimum": 1,
+        "maximum": 1,
+        "chance": 0.0225,
+        "baseMultiplier": 1.0,
+        "damageMultiplier": 0
+      },
+      {
+        "id": "epico_rare_air_balloon",
+        "type": "item",
+        "reference": "cobblemon:air_balloon",
+        "minimum": 1,
+        "maximum": 1,
+        "chance": 0.0225,
+        "baseMultiplier": 1.0,
+        "damageMultiplier": 0
+      },
+      {
+        "id": "epico_rare_eviolite",
+        "type": "item",
+        "reference": "cobblemon:eviolite",
+        "minimum": 1,
+        "maximum": 1,
+        "chance": 0.0225,
+        "baseMultiplier": 1.0,
+        "damageMultiplier": 0
+      },
+      {
+        "id": "epico_rare_heavy_duty_boots",
+        "type": "item",
+        "reference": "cobblemon:heavy_duty_boots",
+        "minimum": 1,
+        "maximum": 1,
+        "chance": 0.0225,
+        "baseMultiplier": 1.0,
+        "damageMultiplier": 0
+      },
+      {
+        "id": "epico_rare_sitrus_berry",
+        "type": "item",
+        "reference": "cobblemon:sitrus_berry",
+        "minimum": 1,
+        "maximum": 1,
+        "chance": 0.0875,
+        "baseMultiplier": 1.0,
+        "damageMultiplier": 0
+      }
+    ],
+    "lendario": [
+      {
+        "id": "lendario_dollars",
+        "type": "currency",
+        "reference": "impactor:dollars",
+        "minimum": 40000,
+        "maximum": 80000,
+        "chance": 1.0
+      },
+      {
+        "id": "lendario_tokens",
+        "type": "currency",
+        "reference": "impactor:tokens",
+        "minimum": 18,
+        "maximum": 35,
+        "chance": 1.0
+      },
+      {
+        "id": "lendario_fragment",
+        "type": "fragment",
+        "reference": "caixa_paradoxo",
+        "minimum": 1,
+        "maximum": 1,
+        "chance": 0.005,
+        "baseMultiplier": 0.4,
+        "damageMultiplier": 0
+      },
+      {
+        "id": "lendario_rare_exp_candy_l",
+        "type": "item",
+        "reference": "cobblemon:exp_candy_l",
+        "minimum": 5,
+        "maximum": 5,
+        "chance": 0.0875,
+        "baseMultiplier": 1.0,
+        "damageMultiplier": 0
+      },
+      {
+        "id": "lendario_rare_rare_candy",
+        "type": "item",
+        "reference": "cobblemon:rare_candy",
+        "minimum": 5,
+        "maximum": 5,
+        "chance": 0.045,
+        "baseMultiplier": 1.0,
+        "damageMultiplier": 0
+      },
+      {
+        "id": "lendario_rare_normal_gem",
+        "type": "item",
+        "reference": "cobblemon:normal_gem",
+        "minimum": 1,
+        "maximum": 1,
+        "chance": 0.03,
+        "baseMultiplier": 1.0,
+        "damageMultiplier": 0
+      },
+      {
+        "id": "lendario_rare_fire_gem",
+        "type": "item",
+        "reference": "cobblemon:fire_gem",
+        "minimum": 1,
+        "maximum": 1,
+        "chance": 0.03,
+        "baseMultiplier": 1.0,
+        "damageMultiplier": 0
+      },
+      {
+        "id": "lendario_rare_water_gem",
+        "type": "item",
+        "reference": "cobblemon:water_gem",
+        "minimum": 1,
+        "maximum": 1,
+        "chance": 0.03,
+        "baseMultiplier": 1.0,
+        "damageMultiplier": 0
+      },
+      {
+        "id": "lendario_rare_electric_gem",
+        "type": "item",
+        "reference": "cobblemon:electric_gem",
+        "minimum": 1,
+        "maximum": 1,
+        "chance": 0.03,
+        "baseMultiplier": 1.0,
+        "damageMultiplier": 0
+      },
+      {
+        "id": "lendario_rare_grass_gem",
+        "type": "item",
+        "reference": "cobblemon:grass_gem",
+        "minimum": 1,
+        "maximum": 1,
+        "chance": 0.03,
+        "baseMultiplier": 1.0,
+        "damageMultiplier": 0
+      },
+      {
+        "id": "lendario_rare_ice_gem",
+        "type": "item",
+        "reference": "cobblemon:ice_gem",
+        "minimum": 1,
+        "maximum": 1,
+        "chance": 0.03,
+        "baseMultiplier": 1.0,
+        "damageMultiplier": 0
+      },
+      {
+        "id": "lendario_rare_fighting_gem",
+        "type": "item",
+        "reference": "cobblemon:fighting_gem",
+        "minimum": 1,
+        "maximum": 1,
+        "chance": 0.03,
+        "baseMultiplier": 1.0,
+        "damageMultiplier": 0
+      },
+      {
+        "id": "lendario_rare_poison_gem",
+        "type": "item",
+        "reference": "cobblemon:poison_gem",
+        "minimum": 1,
+        "maximum": 1,
+        "chance": 0.03,
+        "baseMultiplier": 1.0,
+        "damageMultiplier": 0
+      },
+      {
+        "id": "lendario_rare_ground_gem",
+        "type": "item",
+        "reference": "cobblemon:ground_gem",
+        "minimum": 1,
+        "maximum": 1,
+        "chance": 0.03,
+        "baseMultiplier": 1.0,
+        "damageMultiplier": 0
+      },
+      {
+        "id": "lendario_rare_flying_gem",
+        "type": "item",
+        "reference": "cobblemon:flying_gem",
+        "minimum": 1,
+        "maximum": 1,
+        "chance": 0.03,
+        "baseMultiplier": 1.0,
+        "damageMultiplier": 0
+      },
+      {
+        "id": "lendario_rare_psychic_gem",
+        "type": "item",
+        "reference": "cobblemon:psychic_gem",
+        "minimum": 1,
+        "maximum": 1,
+        "chance": 0.03,
+        "baseMultiplier": 1.0,
+        "damageMultiplier": 0
+      },
+      {
+        "id": "lendario_rare_bug_gem",
+        "type": "item",
+        "reference": "cobblemon:bug_gem",
+        "minimum": 1,
+        "maximum": 1,
+        "chance": 0.03,
+        "baseMultiplier": 1.0,
+        "damageMultiplier": 0
+      },
+      {
+        "id": "lendario_rare_rock_gem",
+        "type": "item",
+        "reference": "cobblemon:rock_gem",
+        "minimum": 1,
+        "maximum": 1,
+        "chance": 0.03,
+        "baseMultiplier": 1.0,
+        "damageMultiplier": 0
+      },
+      {
+        "id": "lendario_rare_ghost_gem",
+        "type": "item",
+        "reference": "cobblemon:ghost_gem",
+        "minimum": 1,
+        "maximum": 1,
+        "chance": 0.03,
+        "baseMultiplier": 1.0,
+        "damageMultiplier": 0
+      },
+      {
+        "id": "lendario_rare_dragon_gem",
+        "type": "item",
+        "reference": "cobblemon:dragon_gem",
+        "minimum": 1,
+        "maximum": 1,
+        "chance": 0.03,
+        "baseMultiplier": 1.0,
+        "damageMultiplier": 0
+      },
+      {
+        "id": "lendario_rare_dark_gem",
+        "type": "item",
+        "reference": "cobblemon:dark_gem",
+        "minimum": 1,
+        "maximum": 1,
+        "chance": 0.03,
+        "baseMultiplier": 1.0,
+        "damageMultiplier": 0
+      },
+      {
+        "id": "lendario_rare_steel_gem",
+        "type": "item",
+        "reference": "cobblemon:steel_gem",
+        "minimum": 1,
+        "maximum": 1,
+        "chance": 0.03,
+        "baseMultiplier": 1.0,
+        "damageMultiplier": 0
+      },
+      {
+        "id": "lendario_rare_fairy_gem",
+        "type": "item",
+        "reference": "cobblemon:fairy_gem",
+        "minimum": 1,
+        "maximum": 1,
+        "chance": 0.03,
+        "baseMultiplier": 1.0,
+        "damageMultiplier": 0
+      },
+      {
+        "id": "lendario_rare_leftovers",
+        "type": "item",
+        "reference": "cobblemon:leftovers",
+        "minimum": 1,
+        "maximum": 1,
+        "chance": 0.025,
+        "baseMultiplier": 1.0,
+        "damageMultiplier": 0
+      },
+      {
+        "id": "lendario_rare_choice_band",
+        "type": "item",
+        "reference": "cobblemon:choice_band",
+        "minimum": 1,
+        "maximum": 1,
+        "chance": 0.025,
+        "baseMultiplier": 1.0,
+        "damageMultiplier": 0
+      },
+      {
+        "id": "lendario_rare_choice_specs",
+        "type": "item",
+        "reference": "cobblemon:choice_specs",
+        "minimum": 1,
+        "maximum": 1,
+        "chance": 0.025,
+        "baseMultiplier": 1.0,
+        "damageMultiplier": 0
+      },
+      {
+        "id": "lendario_rare_choice_scarf",
+        "type": "item",
+        "reference": "cobblemon:choice_scarf",
+        "minimum": 1,
+        "maximum": 1,
+        "chance": 0.025,
+        "baseMultiplier": 1.0,
+        "damageMultiplier": 0
+      },
+      {
+        "id": "lendario_rare_life_orb",
+        "type": "item",
+        "reference": "cobblemon:life_orb",
+        "minimum": 1,
+        "maximum": 1,
+        "chance": 0.025,
+        "baseMultiplier": 1.0,
+        "damageMultiplier": 0
+      },
+      {
+        "id": "lendario_rare_focus_sash",
+        "type": "item",
+        "reference": "cobblemon:focus_sash",
+        "minimum": 1,
+        "maximum": 1,
+        "chance": 0.025,
+        "baseMultiplier": 1.0,
+        "damageMultiplier": 0
+      },
+      {
+        "id": "lendario_rare_assault_vest",
+        "type": "item",
+        "reference": "cobblemon:assault_vest",
+        "minimum": 1,
+        "maximum": 1,
+        "chance": 0.025,
+        "baseMultiplier": 1.0,
+        "damageMultiplier": 0
+      },
+      {
+        "id": "lendario_rare_rocky_helmet",
+        "type": "item",
+        "reference": "cobblemon:rocky_helmet",
+        "minimum": 1,
+        "maximum": 1,
+        "chance": 0.025,
+        "baseMultiplier": 1.0,
+        "damageMultiplier": 0
+      },
+      {
+        "id": "lendario_rare_weakness_policy",
+        "type": "item",
+        "reference": "cobblemon:weakness_policy",
+        "minimum": 1,
+        "maximum": 1,
+        "chance": 0.025,
+        "baseMultiplier": 1.0,
+        "damageMultiplier": 0
+      },
+      {
+        "id": "lendario_rare_expert_belt",
+        "type": "item",
+        "reference": "cobblemon:expert_belt",
+        "minimum": 1,
+        "maximum": 1,
+        "chance": 0.025,
+        "baseMultiplier": 1.0,
+        "damageMultiplier": 0
+      },
+      {
+        "id": "lendario_rare_air_balloon",
+        "type": "item",
+        "reference": "cobblemon:air_balloon",
+        "minimum": 1,
+        "maximum": 1,
+        "chance": 0.025,
+        "baseMultiplier": 1.0,
+        "damageMultiplier": 0
+      },
+      {
+        "id": "lendario_rare_eviolite",
+        "type": "item",
+        "reference": "cobblemon:eviolite",
+        "minimum": 1,
+        "maximum": 1,
+        "chance": 0.025,
+        "baseMultiplier": 1.0,
+        "damageMultiplier": 0
+      },
+      {
+        "id": "lendario_rare_heavy_duty_boots",
+        "type": "item",
+        "reference": "cobblemon:heavy_duty_boots",
+        "minimum": 1,
+        "maximum": 1,
+        "chance": 0.025,
+        "baseMultiplier": 1.0,
+        "damageMultiplier": 0
+      },
+      {
+        "id": "lendario_rare_sitrus_berry",
+        "type": "item",
+        "reference": "cobblemon:sitrus_berry",
+        "minimum": 1,
+        "maximum": 1,
+        "chance": 0.1,
+        "baseMultiplier": 1.0,
+        "damageMultiplier": 0
+      }
+    ],
+    "supremo": [
+      {
+        "id": "supremo_dollars",
+        "type": "currency",
+        "reference": "impactor:dollars",
+        "minimum": 60000,
+        "maximum": 120000,
+        "chance": 1.0
+      },
+      {
+        "id": "supremo_tokens",
+        "type": "currency",
+        "reference": "impactor:tokens",
+        "minimum": 25,
+        "maximum": 45,
+        "chance": 1.0
+      },
+      {
+        "id": "supremo_fragment",
+        "type": "fragment",
+        "reference": "caixa_ultra_beasts",
+        "minimum": 1,
+        "maximum": 1,
+        "chance": 0.0025,
+        "baseMultiplier": 0.3333333333333333,
+        "damageMultiplier": 0
+      },
+      {
+        "id": "supremo_rare_exp_candy_l",
+        "type": "item",
+        "reference": "cobblemon:exp_candy_l",
+        "minimum": 5,
+        "maximum": 5,
+        "chance": 0.1,
+        "baseMultiplier": 1.0,
+        "damageMultiplier": 0
+      },
+      {
+        "id": "supremo_rare_rare_candy",
+        "type": "item",
+        "reference": "cobblemon:rare_candy",
+        "minimum": 5,
+        "maximum": 5,
+        "chance": 0.05,
+        "baseMultiplier": 1.0,
+        "damageMultiplier": 0
+      },
+      {
+        "id": "supremo_rare_normal_gem",
+        "type": "item",
+        "reference": "cobblemon:normal_gem",
+        "minimum": 1,
+        "maximum": 1,
+        "chance": 0.035,
+        "baseMultiplier": 1.0,
+        "damageMultiplier": 0
+      },
+      {
+        "id": "supremo_rare_fire_gem",
+        "type": "item",
+        "reference": "cobblemon:fire_gem",
+        "minimum": 1,
+        "maximum": 1,
+        "chance": 0.035,
+        "baseMultiplier": 1.0,
+        "damageMultiplier": 0
+      },
+      {
+        "id": "supremo_rare_water_gem",
+        "type": "item",
+        "reference": "cobblemon:water_gem",
+        "minimum": 1,
+        "maximum": 1,
+        "chance": 0.035,
+        "baseMultiplier": 1.0,
+        "damageMultiplier": 0
+      },
+      {
+        "id": "supremo_rare_electric_gem",
+        "type": "item",
+        "reference": "cobblemon:electric_gem",
+        "minimum": 1,
+        "maximum": 1,
+        "chance": 0.035,
+        "baseMultiplier": 1.0,
+        "damageMultiplier": 0
+      },
+      {
+        "id": "supremo_rare_grass_gem",
+        "type": "item",
+        "reference": "cobblemon:grass_gem",
+        "minimum": 1,
+        "maximum": 1,
+        "chance": 0.035,
+        "baseMultiplier": 1.0,
+        "damageMultiplier": 0
+      },
+      {
+        "id": "supremo_rare_ice_gem",
+        "type": "item",
+        "reference": "cobblemon:ice_gem",
+        "minimum": 1,
+        "maximum": 1,
+        "chance": 0.035,
+        "baseMultiplier": 1.0,
+        "damageMultiplier": 0
+      },
+      {
+        "id": "supremo_rare_fighting_gem",
+        "type": "item",
+        "reference": "cobblemon:fighting_gem",
+        "minimum": 1,
+        "maximum": 1,
+        "chance": 0.035,
+        "baseMultiplier": 1.0,
+        "damageMultiplier": 0
+      },
+      {
+        "id": "supremo_rare_poison_gem",
+        "type": "item",
+        "reference": "cobblemon:poison_gem",
+        "minimum": 1,
+        "maximum": 1,
+        "chance": 0.035,
+        "baseMultiplier": 1.0,
+        "damageMultiplier": 0
+      },
+      {
+        "id": "supremo_rare_ground_gem",
+        "type": "item",
+        "reference": "cobblemon:ground_gem",
+        "minimum": 1,
+        "maximum": 1,
+        "chance": 0.035,
+        "baseMultiplier": 1.0,
+        "damageMultiplier": 0
+      },
+      {
+        "id": "supremo_rare_flying_gem",
+        "type": "item",
+        "reference": "cobblemon:flying_gem",
+        "minimum": 1,
+        "maximum": 1,
+        "chance": 0.035,
+        "baseMultiplier": 1.0,
+        "damageMultiplier": 0
+      },
+      {
+        "id": "supremo_rare_psychic_gem",
+        "type": "item",
+        "reference": "cobblemon:psychic_gem",
+        "minimum": 1,
+        "maximum": 1,
+        "chance": 0.035,
+        "baseMultiplier": 1.0,
+        "damageMultiplier": 0
+      },
+      {
+        "id": "supremo_rare_bug_gem",
+        "type": "item",
+        "reference": "cobblemon:bug_gem",
+        "minimum": 1,
+        "maximum": 1,
+        "chance": 0.035,
+        "baseMultiplier": 1.0,
+        "damageMultiplier": 0
+      },
+      {
+        "id": "supremo_rare_rock_gem",
+        "type": "item",
+        "reference": "cobblemon:rock_gem",
+        "minimum": 1,
+        "maximum": 1,
+        "chance": 0.035,
+        "baseMultiplier": 1.0,
+        "damageMultiplier": 0
+      },
+      {
+        "id": "supremo_rare_ghost_gem",
+        "type": "item",
+        "reference": "cobblemon:ghost_gem",
+        "minimum": 1,
+        "maximum": 1,
+        "chance": 0.035,
+        "baseMultiplier": 1.0,
+        "damageMultiplier": 0
+      },
+      {
+        "id": "supremo_rare_dragon_gem",
+        "type": "item",
+        "reference": "cobblemon:dragon_gem",
+        "minimum": 1,
+        "maximum": 1,
+        "chance": 0.035,
+        "baseMultiplier": 1.0,
+        "damageMultiplier": 0
+      },
+      {
+        "id": "supremo_rare_dark_gem",
+        "type": "item",
+        "reference": "cobblemon:dark_gem",
+        "minimum": 1,
+        "maximum": 1,
+        "chance": 0.035,
+        "baseMultiplier": 1.0,
+        "damageMultiplier": 0
+      },
+      {
+        "id": "supremo_rare_steel_gem",
+        "type": "item",
+        "reference": "cobblemon:steel_gem",
+        "minimum": 1,
+        "maximum": 1,
+        "chance": 0.035,
+        "baseMultiplier": 1.0,
+        "damageMultiplier": 0
+      },
+      {
+        "id": "supremo_rare_fairy_gem",
+        "type": "item",
+        "reference": "cobblemon:fairy_gem",
+        "minimum": 1,
+        "maximum": 1,
+        "chance": 0.035,
+        "baseMultiplier": 1.0,
+        "damageMultiplier": 0
+      },
+      {
+        "id": "supremo_rare_leftovers",
+        "type": "item",
+        "reference": "cobblemon:leftovers",
+        "minimum": 1,
+        "maximum": 1,
+        "chance": 0.03,
+        "baseMultiplier": 1.0,
+        "damageMultiplier": 0
+      },
+      {
+        "id": "supremo_rare_choice_band",
+        "type": "item",
+        "reference": "cobblemon:choice_band",
+        "minimum": 1,
+        "maximum": 1,
+        "chance": 0.03,
+        "baseMultiplier": 1.0,
+        "damageMultiplier": 0
+      },
+      {
+        "id": "supremo_rare_choice_specs",
+        "type": "item",
+        "reference": "cobblemon:choice_specs",
+        "minimum": 1,
+        "maximum": 1,
+        "chance": 0.03,
+        "baseMultiplier": 1.0,
+        "damageMultiplier": 0
+      },
+      {
+        "id": "supremo_rare_choice_scarf",
+        "type": "item",
+        "reference": "cobblemon:choice_scarf",
+        "minimum": 1,
+        "maximum": 1,
+        "chance": 0.03,
+        "baseMultiplier": 1.0,
+        "damageMultiplier": 0
+      },
+      {
+        "id": "supremo_rare_life_orb",
+        "type": "item",
+        "reference": "cobblemon:life_orb",
+        "minimum": 1,
+        "maximum": 1,
+        "chance": 0.03,
+        "baseMultiplier": 1.0,
+        "damageMultiplier": 0
+      },
+      {
+        "id": "supremo_rare_focus_sash",
+        "type": "item",
+        "reference": "cobblemon:focus_sash",
+        "minimum": 1,
+        "maximum": 1,
+        "chance": 0.03,
+        "baseMultiplier": 1.0,
+        "damageMultiplier": 0
+      },
+      {
+        "id": "supremo_rare_assault_vest",
+        "type": "item",
+        "reference": "cobblemon:assault_vest",
+        "minimum": 1,
+        "maximum": 1,
+        "chance": 0.03,
+        "baseMultiplier": 1.0,
+        "damageMultiplier": 0
+      },
+      {
+        "id": "supremo_rare_rocky_helmet",
+        "type": "item",
+        "reference": "cobblemon:rocky_helmet",
+        "minimum": 1,
+        "maximum": 1,
+        "chance": 0.03,
+        "baseMultiplier": 1.0,
+        "damageMultiplier": 0
+      },
+      {
+        "id": "supremo_rare_weakness_policy",
+        "type": "item",
+        "reference": "cobblemon:weakness_policy",
+        "minimum": 1,
+        "maximum": 1,
+        "chance": 0.03,
+        "baseMultiplier": 1.0,
+        "damageMultiplier": 0
+      },
+      {
+        "id": "supremo_rare_expert_belt",
+        "type": "item",
+        "reference": "cobblemon:expert_belt",
+        "minimum": 1,
+        "maximum": 1,
+        "chance": 0.03,
+        "baseMultiplier": 1.0,
+        "damageMultiplier": 0
+      },
+      {
+        "id": "supremo_rare_air_balloon",
+        "type": "item",
+        "reference": "cobblemon:air_balloon",
+        "minimum": 1,
+        "maximum": 1,
+        "chance": 0.03,
+        "baseMultiplier": 1.0,
+        "damageMultiplier": 0
+      },
+      {
+        "id": "supremo_rare_eviolite",
+        "type": "item",
+        "reference": "cobblemon:eviolite",
+        "minimum": 1,
+        "maximum": 1,
+        "chance": 0.03,
+        "baseMultiplier": 1.0,
+        "damageMultiplier": 0
+      },
+      {
+        "id": "supremo_rare_heavy_duty_boots",
+        "type": "item",
+        "reference": "cobblemon:heavy_duty_boots",
+        "minimum": 1,
+        "maximum": 1,
+        "chance": 0.03,
+        "baseMultiplier": 1.0,
+        "damageMultiplier": 0
+      },
+      {
+        "id": "supremo_rare_sitrus_berry",
+        "type": "item",
+        "reference": "cobblemon:sitrus_berry",
+        "minimum": 1,
+        "maximum": 1,
+        "chance": 0.1125,
+        "baseMultiplier": 1.0,
+        "damageMultiplier": 0
+      }
+    ]
+  }
+}

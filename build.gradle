@@ -4,7 +4,7 @@ plugins {
 }
 group = 'com.shirokai.raids'
 version = providers.gradleProperty('mod_version').get()
-base { archivesName = 'Shirokai-Raids' }
+base { archivesName = 'Zorykai-Raids' }
 repositories {
     mavenCentral()
     maven { url = 'https://maven.impactdev.net/repository/development' }
@@ -27,7 +27,7 @@ java { toolchain.languageVersion = JavaLanguageVersion.of(21); withSourcesJar() 
 tasks.withType(JavaCompile).configureEach { options.release = 21 }
 processResources { inputs.property 'version', project.version; filesMatching('fabric.mod.json') { expand version: project.version } }
 test { useJUnitPlatform() }
-remapJar { archiveFileName = "Shirokai-Raids-${project.version}-fabric-1.21.1.jar" }
+remapJar { archiveFileName = "Zorykai-Raids-${project.version}-fabric-1.21.1.jar" }
 
 tasks.withType(AbstractArchiveTask).configureEach {
     preserveFileTimestamps = false

@@ -7,6 +7,6 @@ import org.spongepowered.asm.mixin.gen.Invoker;
 
 @Mixin(PlayerList.class)
 public interface PlayerListAccessor {
-    @Invoker("save")
-    void shirokaiSavePlayer(ServerPlayer player);
+  @Invoker("save")
+  void shirokaiSavePlayer(ServerPlayer player);
 }

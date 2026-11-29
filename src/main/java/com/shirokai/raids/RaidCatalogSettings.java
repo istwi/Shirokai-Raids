@@ -1,54 +1,217 @@
 package com.shirokai.raids;
 
-import java.nio.file.Path;
 import java.io.IOException;
-import java.util.*;
+import java.nio.file.Path;
+import java.util.HashSet;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
 
-/** Common profiles replace per-Pokemon registrations for scheduled raids. */
 final class RaidCatalogSettings {
-    static final int SPECIAL_INTERVAL=20;
-    boolean enabled=true;
-    int minimumBaseStats=480,minimumOffense=85;
-    double minimumHeightMetres=1.2,maximumHeightMetres=10;
-    int expectedPlayers=10,estimatedDamagePerTurn=100,recentNormal=8,recentSpecial=3;
-    double shinyChance=.01;
-    List<String> namespaces=List.of("cobblemon");
-    List<String> blocked=List.of("cobblemon:ditto","cobblemon:shedinja","cobblemon:smeargle","cobblemon:shuckle","cobblemon:wobbuffet","cobblemon:clefable","cobblemon:wigglytuff","cobblemon:togekiss","cobblemon:audino","cobblemon:blissey","cobblemon:meganium","cobblemon:azumarill","cobblemon:delcatty","cobblemon:alcremie","cobblemon:slurpuff","cobblemon:aromatisse","cobblemon:maushold","cobblemon:dudunsparce","cobblemon:mrmime","cobblemon:mrrime");
-    Map<String,Profile> profiles=profiles();
-    static final class Profile {
-        int level,iv,offenseEv,speedEv,healthEv,targetTurns;
-        double damageMultiplier,targetHeightMetres,referencePower;
-        String rewards="default";
-        Profile(int level,int iv,int offenseEv,int speedEv,int healthEv,int turns,double damage,double height,double reference){
-            this.level=level;this.iv=iv;this.offenseEv=offenseEv;this.speedEv=speedEv;this.healthEv=healthEv;targetTurns=turns;damageMultiplier=damage;targetHeightMetres=height;referencePower=reference;
-        }
-        void validate(){
-            require(level>=1&&level<=100&&iv>=0&&iv<=31&&offenseEv>=0&&offenseEv<=252&&speedEv>=0&&speedEv<=252&&healthEv>=0&&healthEv<=252&&offenseEv+speedEv+healthEv<=510,"IVs/EVs/nível inválidos");
-            require(targetTurns>=1&&targetTurns<=1000&&finite(damageMultiplier,.1,5)&&finite(targetHeightMetres,2,10)&&finite(referencePower,100,1500)&&rewards!=null&&rewards.matches("[a-z0-9_-]+"),"Perfil de boss inválido");
-        }
+  static final int SPECIAL_INTERVAL = 20;
+  boolean enabled = true;
+  String selectionMode = "weighted";
+  Map<String, Double> difficultyWeights = RaidCatalogSettings.defaultWeights();
+  static final List<String> ORDER = List.of("normal", "raro", "epico", "lendario", "supremo");
+  int minimumBaseStats = 480;
+  int minimumOffense = 85;
+  double minimumHeightMetres = 1.2;
+  double maximumHeightMetres = 10.0;
+  int expectedPlayers = 10;
+  int estimatedDamagePerTurn = 100;
+  int recentNormal = 8;
+  int recentSpecial = 3;
+  double shinyChance = 0.01;
+  List<String> namespaces = List.of("cobblemon");
+  List<String> blocked =
+      List.of(
+          "cobblemon:ditto",
+          "cobblemon:shedinja",
+          "cobblemon:smeargle",
+          "cobblemon:shuckle",
+          "cobblemon:wobbuffet",
+          "cobblemon:clefable",
+          "cobblemon:wigglytuff",
+          "cobblemon:togekiss",
+          "cobblemon:audino",
+          "cobblemon:blissey",
+          "cobblemon:meganium",
+          "cobblemon:azumarill",
+          "cobblemon:delcatty",
+          "cobblemon:alcremie",
+          "cobblemon:slurpuff",
+          "cobblemon:aromatisse",
+          "cobblemon:maushold",
+          "cobblemon:dudunsparce",
+          "cobblemon:mrmime",
+          "cobblemon:mrrime");
+  Map<String, Profile> profiles = RaidCatalogSettings.profiles();
+
+  RaidCatalogSettings() {}
+
+  static Map<String, Double> defaultWeights() {
+    LinkedHashMap<String, Double> weights = new LinkedHashMap<String, Double>();
+    double[] values = new double[] {30.0, 30.0, 25.0, 12.0, 3.0};
+    for (int i = 0; i < ORDER.size(); ++i) {
+      weights.put(ORDER.get(i), values[i]);
     }
-    private static Map<String,Profile> profiles(){
-        var p=new LinkedHashMap<String,Profile>();
-        p.put("normal",new Profile(85,25,128,128,128,25,1,3.5,520));
-        p.put("raro",new Profile(90,28,196,196,116,35,1.10,4,560));
-        p.put("epico",new Profile(95,31,252,252,4,50,1.20,4.5,620));
-        p.put("lendario",new Profile(100,31,252,252,4,65,1.35,5,625));
-        p.put("supremo",new Profile(100,31,252,252,4,85,1.50,6,700));
-        return p;
+    return weights;
+  }
+
+  boolean weighted() {
+    return "weighted".equals(this.selectionMode);
+  }
+
+  private static Map<String, Profile> profiles() {
+    LinkedHashMap<String, Profile> p = new LinkedHashMap<String, Profile>();
+    p.put("normal", new Profile(85, 25, 128, 128, 128, 25, 1.0, 3.5, 520.0));
+    p.put("raro", new Profile(90, 28, 196, 196, 116, 35, 1.1, 4.0, 560.0));
+    p.put("epico", new Profile(95, 31, 252, 252, 4, 50, 1.2, 4.5, 620.0));
+    p.put("lendario", new Profile(100, 31, 252, 252, 4, 65, 1.35, 5.0, 625.0));
+    p.put("supremo", new Profile(100, 31, 252, 252, 4, 85, 1.5, 6.0, 700.0));
+    return p;
+  }
+
+  static RaidCatalogSettings load(Path path) throws IOException {
+    JsonFiles.defaultFile(path, new RaidCatalogSettings());
+    RaidCatalogSettings c = JsonFiles.read(path, RaidCatalogSettings.class);
+    c.validate();
+    return c;
+  }
+
+  void validate() {
+    RaidCatalogSettings.require(
+        Set.of("weighted", "cycle").contains(this.selectionMode == null ? "" : this.selectionMode),
+        "selectionMode deve ser weighted ou cycle");
+    RaidCatalogSettings.require(
+        this.difficultyWeights != null
+            && this.difficultyWeights.keySet().equals(new HashSet<String>(ORDER)),
+        "difficultyWeights exige as cinco dificuldades");
+    RaidCatalogSettings.require(
+        this.difficultyWeights.values().stream()
+            .allMatch(v -> v != null && RaidCatalogSettings.finite(v, 0.0, 100.0)),
+        "Chances devem ser números de 0 a 100");
+    RaidCatalogSettings.require(
+        Math.abs(
+                this.difficultyWeights.values().stream().mapToDouble(Double::doubleValue).sum()
+                    - 100.0)
+            < 1.0E-6,
+        "A soma de difficultyWeights deve ser 100");
+    RaidCatalogSettings.require(
+        this.minimumBaseStats >= 400
+            && this.minimumBaseStats <= 720
+            && this.minimumOffense >= 70
+            && this.minimumOffense <= 200
+            && RaidCatalogSettings.finite(this.minimumHeightMetres, 0.5, 5.0)
+            && RaidCatalogSettings.finite(this.maximumHeightMetres, this.minimumHeightMetres, 30.0),
+        "Filtros do catálogo inválidos");
+    RaidCatalogSettings.require(
+        this.expectedPlayers >= 1
+            && this.expectedPlayers <= 100
+            && this.estimatedDamagePerTurn >= 10
+            && this.estimatedDamagePerTurn <= 1000
+            && this.recentNormal >= 0
+            && this.recentNormal <= 100
+            && this.recentSpecial >= 0
+            && this.recentSpecial <= 100
+            && RaidCatalogSettings.finite(this.shinyChance, 0.0, 1.0),
+        "Balanceamento do catálogo inválido");
+    RaidCatalogSettings.require(
+        this.namespaces != null
+            && !this.namespaces.isEmpty()
+            && this.namespaces.size() <= 32
+            && this.namespaces.stream().allMatch(s -> s != null && s.matches("[a-z0-9_.-]+"))
+            && this.blocked != null
+            && this.blocked.size() <= 1000
+            && this.blocked.stream()
+                .allMatch(s -> s != null && s.matches("[a-z0-9_.-]+:[a-z0-9_./-]+")),
+        "Lista de bloqueio/namespaces inválida");
+    RaidCatalogSettings.require(
+        this.profiles != null && this.profiles.keySet().equals(RaidRewardSettings.DIFFICULTIES),
+        "Configure as cinco dificuldades do catálogo");
+    for (Profile p : this.profiles.values()) {
+      RaidCatalogSettings.require(p != null, "Perfil ausente");
+      p.validate();
     }
-    static RaidCatalogSettings load(Path path)throws IOException{JsonFiles.defaultFile(path,new RaidCatalogSettings());var c=JsonFiles.read(path,RaidCatalogSettings.class);c.validate();return c;}
-    void validate(){
-        require(minimumBaseStats>=400&&minimumBaseStats<=720&&minimumOffense>=70&&minimumOffense<=200&&finite(minimumHeightMetres,.5,5)&&finite(maximumHeightMetres,minimumHeightMetres,30),"Filtros do catálogo inválidos");
-        require(expectedPlayers>=1&&expectedPlayers<=100&&estimatedDamagePerTurn>=10&&estimatedDamagePerTurn<=1000&&recentNormal>=0&&recentNormal<=100&&recentSpecial>=0&&recentSpecial<=100&&finite(shinyChance,0,1),"Balanceamento do catálogo inválido");
-        require(namespaces!=null&&!namespaces.isEmpty()&&namespaces.size()<=32&&namespaces.stream().allMatch(s->s!=null&&s.matches("[a-z0-9_.-]+"))&&blocked!=null&&blocked.size()<=1000&&blocked.stream().allMatch(s->s!=null&&s.matches("[a-z0-9_.-]+:[a-z0-9_./-]+")),"Lista de bloqueio/namespaces inválida");
-        require(profiles!=null&&profiles.keySet().equals(RaidRewardSettings.DIFFICULTIES),"Configure as cinco dificuldades do catálogo");
-        for(var p:profiles.values()){require(p!=null,"Perfil ausente");p.validate();}
-        var order=List.of("normal","raro","epico","lendario","supremo");
-        for(int i=1;i<order.size();i++){
-            var previous=profiles.get(order.get(i-1));var next=profiles.get(order.get(i));
-            require(next.level>=previous.level&&next.targetTurns>=previous.targetTurns&&next.damageMultiplier>=previous.damageMultiplier,"Perfis devem crescer com a dificuldade");
-        }
+    List<String> order = List.of("normal", "raro", "epico", "lendario", "supremo");
+    for (int i = 1; i < order.size(); ++i) {
+      Profile previous = this.profiles.get(order.get(i - 1));
+      Profile next = this.profiles.get(order.get(i));
+      RaidCatalogSettings.require(
+          next.level >= previous.level
+              && next.targetTurns >= previous.targetTurns
+              && next.damageMultiplier >= previous.damageMultiplier,
+          "Perfis devem crescer com a dificuldade");
     }
-    private static void require(boolean value,String message){if(!value)throw new IllegalArgumentException(message);}
-    private static boolean finite(double value,double min,double max){return Double.isFinite(value)&&value>=min&&value<=max;}
+  }
+
+  private static void require(boolean value, String message) {
+    if (!value) {
+      throw new IllegalArgumentException(message);
+    }
+  }
+
+  private static boolean finite(double value, double min, double max) {
+    return Double.isFinite(value) && value >= min && value <= max;
+  }
+
+  static final class Profile {
+    int level;
+    int iv;
+    int offenseEv;
+    int speedEv;
+    int healthEv;
+    int targetTurns;
+    double damageMultiplier;
+    double targetHeightMetres;
+    double referencePower;
+    String rewards = "default";
+
+    Profile(
+        int level,
+        int iv,
+        int offenseEv,
+        int speedEv,
+        int healthEv,
+        int turns,
+        double damage,
+        double height,
+        double reference) {
+      this.level = level;
+      this.iv = iv;
+      this.offenseEv = offenseEv;
+      this.speedEv = speedEv;
+      this.healthEv = healthEv;
+      this.targetTurns = turns;
+      this.damageMultiplier = damage;
+      this.targetHeightMetres = height;
+      this.referencePower = reference;
+    }
+
+    void validate() {
+      RaidCatalogSettings.require(
+          this.level >= 1
+              && this.level <= 100
+              && this.iv >= 0
+              && this.iv <= 31
+              && this.offenseEv >= 0
+              && this.offenseEv <= 252
+              && this.speedEv >= 0
+              && this.speedEv <= 252
+              && this.healthEv >= 0
+              && this.healthEv <= 252
+              && this.offenseEv + this.speedEv + this.healthEv <= 510,
+          "IVs/EVs/nível inválidos");
+      RaidCatalogSettings.require(
+          this.targetTurns >= 1
+              && this.targetTurns <= 1000
+              && RaidCatalogSettings.finite(this.damageMultiplier, 0.1, 5.0)
+              && RaidCatalogSettings.finite(this.targetHeightMetres, 2.0, 10.0)
+              && RaidCatalogSettings.finite(this.referencePower, 100.0, 1500.0)
+              && this.rewards != null
+              && this.rewards.matches("[a-z0-9_-]+"),
+          "Perfil de boss inválido");
+    }
+  }
 }

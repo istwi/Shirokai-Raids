@@ -16,3 +16,7 @@ Thumbs.db
 .env.*
 !.env.example
 local.properties
+
+# Python verification helpers
+__pycache__/
+*.py[cod]

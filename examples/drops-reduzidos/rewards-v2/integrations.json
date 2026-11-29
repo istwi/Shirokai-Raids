@@ -1,0 +1,11 @@
+{
+  "enabled": true,
+  "legacyItems": false,
+  "impactor": true,
+  "crates": true,
+  "minimumContribution": 0.01,
+  "deliveriesPerTick": 4,
+  "maximumRewardsPerPlayer": 128,
+  "maximumPending": 100000,
+  "maximumAmount": 1000000
+}

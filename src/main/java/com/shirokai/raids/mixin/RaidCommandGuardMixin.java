@@ -11,8 +11,9 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 @Mixin(Commands.class)
 public abstract class RaidCommandGuardMixin {
-    @Inject(method="performCommand", at=@At("HEAD"), cancellable=true)
-    private void shirokaiGuardCommand(ParseResults<CommandSourceStack> parse, String command, CallbackInfo ci) {
-        if (ShirokaiRaids.blockCommand(parse.getContext().getSource(), command)) ci.cancel();
-    }
+  @Inject(method = "performCommand", at = @At("HEAD"), cancellable = true)
+  private void shirokaiGuardCommand(
+      ParseResults<CommandSourceStack> parse, String command, CallbackInfo ci) {
+    if (ShirokaiRaids.blockCommand(parse.getContext().getSource(), command)) ci.cancel();
+  }
 }

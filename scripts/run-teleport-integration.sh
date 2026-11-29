@@ -19,7 +19,7 @@ for p in (base/'mods').glob('*.jar'):
     if not p.name.startswith('Shirokai-Raids-'):
         shutil.copy2(p,root/'mods'/p.name)
 version=next(line.split('=',1)[1] for line in Path('gradle.properties').read_text().splitlines() if line.startswith('mod_version='))
-for p in [Path(f'build/libs/Shirokai-Raids-{version}-fabric-1.21.1.jar'),Path('build/integration/shirokai-raids-integration.jar')]:
+for p in [Path(f'build/libs/Zorykai-Raids-{version}-fabric-1.21.1.jar'),Path('build/integration/shirokai-raids-integration.jar')]:
     shutil.copy2(p,root/'mods'/p.name)
 if sys.argv[2]=='rewards':
     import zipfile

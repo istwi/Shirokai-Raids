@@ -8,11 +8,13 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
-@Mixin(value=InitializeInstruction.class,remap=false)
+@Mixin(value = InitializeInstruction.class, remap = false)
 public abstract class InitializeInstructionMixin {
-    @Inject(method="invoke",at=@At("HEAD"),remap=false)
-    private void initializeDetachedBoss(PokemonBattle battle,CallbackInfo ci) {
-        for(var actor:battle.getActors()) if(TraditionalRaidBattles.isBossActor(actor) || com.shirokai.raids.ShirokaiRaids.isCaptureActor(actor))
-            actor.getActivePokemon().getFirst().setBattlePokemon(actor.getPokemonList().getFirst());
-    }
+  @Inject(method = "invoke", at = @At("HEAD"), remap = false)
+  private void initializeDetachedBoss(PokemonBattle battle, CallbackInfo ci) {
+    for (var actor : battle.getActors())
+      if (TraditionalRaidBattles.isBossActor(actor)
+          || com.shirokai.raids.ShirokaiRaids.isCaptureActor(actor))
+        actor.getActivePokemon().getFirst().setBattlePokemon(actor.getPokemonList().getFirst());
+  }
 }
