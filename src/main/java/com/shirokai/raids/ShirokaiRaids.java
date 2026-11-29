@@ -1539,6 +1539,14 @@ public final class ShirokaiRaids implements ModInitializer {
               player ->
                   this.inArena((ServerPlayer) player)
                       && this.joinedCurrentRaid((ServerPlayer) player));
+      candidate.battles.onBattleEnded(
+          player ->
+              this.server.execute(
+                  () -> {
+                    if (this.active == candidate && this.joinedCurrentRaid(player)) {
+                      this.reconnecting.add(player.getUUID());
+                    }
+                  }));
       this.active = candidate;
       RaidPresentation.glow(entity, false);
       if (!world.addFreshEntity(entity)) {
@@ -1644,6 +1652,9 @@ public final class ShirokaiRaids implements ModInitializer {
   static void inventoryRestored(ServerPlayer player) {
     if (instance != null && ShirokaiRaids.instance.healthy && !RaidInventory.locked(player)) {
       ShirokaiRaids.instance.rewardQueue.add(player.getUUID());
+      if (ShirokaiRaids.instance.modularRewards != null) {
+        ShirokaiRaids.instance.modularRewards.wake(player.getUUID());
+      }
     }
   }
 
@@ -2528,34 +2539,6 @@ public final class ShirokaiRaids implements ModInitializer {
     }
   }
 
-  private static /* synthetic */ int lambda$claim$112(RaidState.Delivery d) {
-    return d.reward.count;
-  }
-
-  private static /* synthetic */ boolean lambda$claim$111(String key, RaidState.Delivery d) {
-    return d.player.equals(key);
-  }
-
-  private static /* synthetic */ int lambda$claim$110(RaidState.Pending r) {
-    return r.count;
-  }
-
-  private static /* synthetic */ boolean lambda$retryRewards$109(String key, RaidState.Delivery d) {
-    return d.player.equals(key);
-  }
-
-  private static /* synthetic */ void lambda$retryRewards$108(
-      HashSet outstanding, RaidRewardJournal.Grant g) {
-    outstanding.add(g.id);
-  }
-
-  private static /* synthetic */ boolean lambda$retryRewards$107(
-      String key, RaidRewardJournal.Grant g) {
-    return g.player.equals(key)
-        && g.status != RaidRewardJournal.Status.DONE
-        && g.status != RaidRewardJournal.Status.SKIPPED;
-  }
-
   static {
     LOG = LoggerFactory.getLogger("shirokai_raids");
   }
@@ -2598,6 +2581,14 @@ public final class ShirokaiRaids implements ModInitializer {
     RaidRewardDispatch.deliverQueued(this.rewardQueue, this, this.server);
     if (this.tick % 100L == 0L) {
       RaidRewardDispatch.maintain(this.state, this.server);
+      for (ServerPlayer player : this.server.getPlayerList().getPlayers()) {
+        String id = player.getUUID().toString();
+        if (!RaidInventory.locked(player)
+            && (!this.state.pending.getOrDefault(id, List.of()).isEmpty()
+                || this.state.deliveries.values().stream().anyMatch(d -> d.player.equals(id)))) {
+          this.rewardQueue.add(player.getUUID());
+        }
+      }
     }
   }
 

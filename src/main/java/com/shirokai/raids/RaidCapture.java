@@ -632,8 +632,8 @@ public final class RaidCapture {
         continue;
       }
       if (session.battle != null && session.battle.getEnded() && session.flight == null) {
-        this.pause(session);
-        RaidCapture.tell(player, "captura.equipe_indisponivel", new Object[0]);
+        this.close(player, Outcome.BATTLE_ENDED);
+        continue;
       }
       if (session.flight == null
           || !session.flight.isRemoved()

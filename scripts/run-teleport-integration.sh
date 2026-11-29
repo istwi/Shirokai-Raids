@@ -4,7 +4,7 @@ set -euo pipefail
 cd /workspace/Shirokai-Raids
 source scripts/cloud-env.sh
 raids_test_mode=${SHIROKAI_INTEGRATION_MODE:-teleport}
-case "$raids_test_mode" in teleport|combat|challenge|capture|rewards|catalog|admin|victory) ;; *) echo 'Modo de integração inválido' >&2; exit 1 ;; esac
+case "$raids_test_mode" in teleport|combat|challenge|capture|rewards|catalog|admin|victory|exitrewards) ;; *) echo 'Modo de integração inválido' >&2; exit 1 ;; esac
 raids_test_root=$(mktemp -d "/workspace/shared/raids-${raids_test_mode}-test.XXXXXXXX")
 python3 - "$raids_test_root" "$raids_test_mode" <<'PY'
 from pathlib import Path
@@ -16,7 +16,7 @@ for name in ['libraries','server.jar','fabric-server-launch.jar']:
     (root/name).symlink_to(base/name,target_is_directory=(base/name).is_dir())
 (root/'mods').mkdir()
 for p in (base/'mods').glob('*.jar'):
-    if not p.name.startswith('Shirokai-Raids-'):
+    if not p.name.startswith(('Shirokai-Raids-', 'Zorykai-Raids-')):
         shutil.copy2(p,root/'mods'/p.name)
 version=next(line.split('=',1)[1] for line in Path('gradle.properties').read_text().splitlines() if line.startswith('mod_version='))
 for p in [Path(f'build/libs/Zorykai-Raids-{version}-fabric-1.21.1.jar'),Path('build/integration/shirokai-raids-integration.jar')]:
@@ -59,7 +59,8 @@ python3 - "$raids_test_root" "$raids_test_mode" <<'PY'
 from pathlib import Path
 import json,sys
 root=Path(sys.argv[1]);mode=sys.argv[2]
-result=json.loads((root/f'{mode}-integration-result.json').read_text())
+result_file = 'exit-rewards-results.json' if mode == 'exitrewards' else f'{mode}-integration-result.json'
+result=json.loads((root/result_file).read_text())
 assert result['passed'] is True,result
 assert result['realClients']==0,result
 if mode=='catalog':

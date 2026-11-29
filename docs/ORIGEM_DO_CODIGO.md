@@ -25,7 +25,8 @@ e modificadores de acesso. Isso verifica a estrutura e compatibilidade de API;
 não significa identidade byte a byte nem prova equivalência de todo comportamento.
 Os cenários executados estão documentados em `VALIDACAO.md`.
 
-`releases/` conserva o JAR original intacto e seu SHA-256. O produto de uma nova
+O JAR original intacto e seu SHA-256 estão no commit `5cfd7b2`, em `releases/`.
+A árvore atual passa a distribuir a correção `0.1.35-rewards.2`. O produto de uma nova
 compilação fica em `build/libs/`; informações de depuração, ordem de constantes
 e outras diferenças de compilação podem produzir um hash diferente.
 

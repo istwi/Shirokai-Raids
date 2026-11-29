@@ -1,3 +1,7 @@
+A versão atual é **0.1.35-rewards.2**. Consulte os [testes de saída e recompensas](TESTES_SAIDA_RECOMPENSAS.md).
+
+Este documento registra a validação anterior da consolidação 0.1.35-rewards.1.
+
 # Validação da versão 0.1.35-rewards.1
 
 Verificação realizada em 29/11/2026, Java 21, Minecraft 1.21.1,

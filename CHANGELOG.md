@@ -1,5 +1,14 @@
 # Alterações
 
+## 0.1.35-rewards.2
+
+- Retorno automático ao terminar a batalha individual contra o boss, preservando o dano registrado.
+- Derrota na captura encerra a sessão em vez de pausar o jogador na arena.
+- A saída acorda a fila de recompensas modulares imediatamente.
+- Recompensas legadas voltam a tentar a entrega quando falta espaço no inventário.
+- Regras existentes de sorteio, dano, ranking e vitória preservadas.
+- Cenários nativos de retorno e entrega sem depender do CRZQuiz.
+
 ## 0.1.35-rewards.1
 
 - Processamento da fila de recompensas após sair da raid.

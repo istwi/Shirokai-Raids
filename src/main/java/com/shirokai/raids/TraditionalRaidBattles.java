@@ -139,6 +139,11 @@ public final class TraditionalRaidBattles {
   private final double damageMultiplier;
   private final Map<UUID, Session> sessions = new LinkedHashMap<>();
   private long lastHealth = -1;
+  private Consumer<ServerPlayer> onBattleEnded = player -> {};
+
+  public void onBattleEnded(Consumer<ServerPlayer> callback) {
+    this.onBattleEnded = Objects.requireNonNull(callback);
+  }
 
   public TraditionalRaidBattles(
       PokemonEntity anchor,
@@ -173,7 +178,7 @@ public final class TraditionalRaidBattles {
     CobblemonEvents.BATTLE_ENDED.subscribe(
         event -> {
           var owner = ROUTES.get(event.getBattle().getBattleId());
-          if (owner != null) owner.remove(event.getBattle().getBattleId(), false);
+          if (owner != null) owner.ended(event.getBattle().getBattleId());
         });
   }
 
@@ -258,10 +263,20 @@ public final class TraditionalRaidBattles {
     return result.applied();
   }
 
+  private void ended(UUID battle) {
+    var session = sessions.get(battle);
+    if (session == null) return;
+    remove(battle, false);
+    if (health.current() > 0) onBattleEnded.accept(session.player());
+  }
+
   public void tick() {
     for (var session : new ArrayList<>(sessions.values())) {
+      if (session.battle().getEnded()) {
+        ended(session.battle().getBattleId());
+        continue;
+      }
       if (!eligible.test(session.player())
-          || session.battle().getEnded()
           || session.player().hasDisconnected()
           || session.player().level() != anchor.level())
         remove(session.battle().getBattleId(), true);

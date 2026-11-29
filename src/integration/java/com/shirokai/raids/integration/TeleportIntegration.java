@@ -24,6 +24,10 @@ public final class TeleportIntegration implements ModInitializer {
     if (!Boolean.getBoolean("shirokai.integration"))
       throw new IllegalStateException(
           "Fixture requer -Dshirokai.integration=true e mundo descartável");
+    if ("exitrewards".equals(System.getProperty("shirokai.integration.mode"))) {
+      new com.shirokai.raids.ExitRewardsIntegration().onInitialize();
+      return;
+    }
     if ("returnspawn".equals(System.getProperty("shirokai.integration.mode"))) {
       new com.shirokai.raids.ReturnSpawnIntegration().onInitialize();
       return;
