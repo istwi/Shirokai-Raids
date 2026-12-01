@@ -4,7 +4,8 @@ Mod de raids cooperativas para **Minecraft 1.21.1**, **Fabric**, **Java 21** e
 **Cobblemon 1.8.3**. Versão atual: **0.1.35-inventory.1**.
 
 [Baixar o JAR](releases/Zorykai-Raids-0.1.35-inventory.1-fabric-1.21.1.jar) ·
-[Checksum](releases/SHA256SUMS) · [Validação](docs/VALIDACAO.md)
+[Checksum](releases/SHA256SUMS) · [Validação](docs/VALIDACAO.md) ·
+[Testes de queda e desconexão](docs/tests/2026-12-01-crash/RELATORIO.md)
 
 ## Instalar ou atualizar
 
