@@ -205,7 +205,7 @@
   "captura.restantes": "&eCaptura falhou. Tentativas restantes: {quantidade}.",
   "captura.bola": "&6&lBola da raid &r&7| uso exclusivo nesta captura",
   "captura.aguarde_fases": "Aguarde as sessões de captura em andamento terminarem antes de iniciar outra raid.",
-  "raid.inventario_vazio": "Guarde os itens do inventário, da hotbar, da mão secundária e do cursor antes de entrar na raid. Armadura e acessórios equipados são permitidos.",
+  "raid.inventario_vazio": "Seus itens serão guardados ao entrar e devolvidos ao sair. Coloque o item do cursor em um slot antes de entrar.",
   "raid.retorno_automatico": "Você voltou à origem: o prazo de 10 minutos após a derrota do boss terminou.",
   "entrada.salva": "Entrada salva! Os jogadores aparecerão aqui ao usar /raid entrar ou o botão do menu.",
   "entrada.insegura": "Fique sobre piso sólido e em um local livre para definir a entrada.",

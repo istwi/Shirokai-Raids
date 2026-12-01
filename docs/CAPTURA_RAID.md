@@ -1,14 +1,31 @@
 # Entrada, captura privada e retorno automático
 
-## Entrada com inventário vazio
+## Entrada com inventário guardado
 
-Antes de usar `/raid entrar` ou o botão de entrada, guarde os itens dos 36 slots principais, hotbar, mão secundária e cursor. Se houver algum item, a entrada é recusada sem mover ou apagar os itens. Armadura e acessórios já equipados são permitidos. O código não toca no armazenamento de acessórios de outros mods. Efeitos e consumo de itens da equipe Pokémon continuam conforme Cobblemon e os mods instalados.
+Use `/raid entrar` ou o botão de entrada com seus itens normalmente. O mod guarda
+os 36 slots principais, armadura, mão secundária e slot selecionado no playerdata,
+confirma o salvamento e só então permite entrar com o inventário vazio. Coloque o
+item do cursor em um slot antes de entrar. Acessórios de outros mods não são
+movidos pelo sistema de inventário vanilla.
 
-Nenhuma nova entrada cria backup de inventário. Armadura permanece equipada, com suas regras normais de durabilidade e morte. Não há promessa de proteção de equipamento contra a morte vanilla. Coleta, crafting, manipulação do inventário e troca manual de itens dos Pokémon ficam bloqueados durante a participação. Recompensas comuns permanecem pendentes até a saída/retorno para não ocupar o inventário usado na captura.
+Ao sair, os itens originais voltam aos mesmos slots, com os componentes, nomes e
+durabilidade preservados. Depois são entregues as recompensas já ganhas. Se não
+houver espaço, a fila mantém os prêmios pendentes e tenta novamente. Itens extras
+recebidos na arena também ficam guardados se não couberem; não substituem os
+itens originais. Apenas as pokébolas temporárias da raid são descartadas.
 
-Essa regra controla a entrada como participante pelo comando/menu: caminhar até a arena não inscreve o jogador e não dá direito a enfrentar o boss ou capturar uma cópia. Slots de acessórios continuam sob controle de seus próprios mods; compatibilidade com menus e efeitos desses mods requer teste no servidor instalado.
+O backup acompanha desconexão e respawn e é recuperado após reinício. Falhas de
+salvamento mantêm os dados pendentes e impedem liberar uma entrada ou restauração
+sem confirmação. Não remova ou rebaixe o mod enquanto houver inventários guardados.
+O backup legado das versões antigas continua sendo recuperado separadamente.
 
-Se foi usado o build local anterior com inventário guardado, existe somente uma rotina de recuperação de dados legados, na entrada/respawn ou ao sair. Ela preserva o backup se houver conflito com itens atuais ou erro de leitura. O novo fluxo nunca cria outro backup. Recupere os itens de builds antigos antes de remover o mod.
+Coleta, crafting, manipulação do inventário e troca manual de itens dos Pokémon
+continuam bloqueados durante a participação. Efeitos e consumo de itens da equipe
+Pokémon seguem as regras do Cobblemon e dos mods instalados.
+
+Caminhar até a arena não inscreve o jogador nem guarda seu inventário. A entrada
+como participante usa o comando/menu. Acessórios e menus de outros mods precisam
+ser verificados com os mods presentes no servidor.
 
 ## Quem ganha a captura
 

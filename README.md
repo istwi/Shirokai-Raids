@@ -1,9 +1,9 @@
 # Zorykai Raids
 
 Mod de raids cooperativas para **Minecraft 1.21.1**, **Fabric**, **Java 21** e
-**Cobblemon 1.8.3**. Versão atual: **0.1.35-rewards.2**.
+**Cobblemon 1.8.3**. Versão atual: **0.1.35-inventory.1**.
 
-[Baixar o JAR](releases/Zorykai-Raids-0.1.35-rewards.2-fabric-1.21.1.jar) ·
+[Baixar o JAR](releases/Zorykai-Raids-0.1.35-inventory.1-fabric-1.21.1.jar) ·
 [Checksum](releases/SHA256SUMS) · [Validação](docs/VALIDACAO.md)
 
 ## Instalar ou atualizar
@@ -36,7 +36,9 @@ para as opções completas. Comandos executados no console não usam `/`.
 A versão conserva os eventos, a captura privada, os controles automáticos,
 a autenticação e a recuperação de retorno das distribuições anteriores.
 A saída por captura concluída, derrota individual, prazo ou comando devolve o jogador
-ao local salvo antes da entrada. A fila entrega os prêmios já ganhos após o retorno.
+ao local salvo antes da entrada. Ao entrar, os itens normais ficam guardados e a
+arena é acessada com o inventário vazio. Na saída, os slots, armadura e mão secundária
+são restaurados antes de entregar os prêmios já ganhos.
 Se faltar espaço, a entrega fica pendente e tenta novamente.
 Sair antes do fim mantém o dano registrado para a premiação quando o boss for derrotado.
 Itens e fragmentos têm a quantidade reduzida pela metade, arredondada para cima,
@@ -56,13 +58,13 @@ Com JDK 21 completo:
 
 ```sh
 ./gradlew clean build
-python3 scripts/verify_jar.py --version 0.1.35-rewards.2
+python3 scripts/verify_jar.py --version 0.1.35-inventory.1
 ```
 
 No Windows, use `gradlew.bat clean build`. O resultado fica em:
 
 ```text
-build/libs/Zorykai-Raids-0.1.35-rewards.2-fabric-1.21.1.jar
+build/libs/Zorykai-Raids-0.1.35-inventory.1-fabric-1.21.1.jar
 ```
 
 A compilação usa diretamente `src/` e não depende de JARs de versões antigas.
@@ -78,7 +80,8 @@ As fixtures de integração ficam em `build/integration/`, fora do mod distribu�
 - `examples/`: configurações opcionais publicadas com esta versão.
 - `releases/`: somente o JAR atual e seu checksum.
 
-A versão `0.1.35-rewards.2` inclui correções de saída e entrega automática.
+A versão `0.1.35-inventory.1` guarda o inventário ao entrar e o restaura antes dos prêmios.
 A distribuição original `0.1.35-rewards.1` permanece disponível no histórico Git.
 Veja [origem do código](docs/ORIGEM_DO_CODIGO.md) e
+[testes do inventário guardado](docs/TESTES_INVENTARIO_GUARDADO.md) e
 [testes de saída e recompensas](docs/TESTES_SAIDA_RECOMPENSAS.md).

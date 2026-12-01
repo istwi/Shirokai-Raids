@@ -1019,17 +1019,42 @@ public final class ShirokaiRaids implements ModInitializer {
             player.getXRot()));
     this.state.returns.get((Object) key).raid = raid.id;
     this.save();
-    if (!GuardRaidAccess.teleport(
-        player,
-        destinationWorld,
-        destination.x,
-        destination.y,
-        destination.z,
-        yaw,
-        pitch,
-        raid.id)) {
+    try {
+      RaidSessionInventory.store(player);
+    } catch (Exception error) {
+      this.reconnecting.add(player.getUUID());
+      return this.reply(source, "Entrada suspensa; seus itens foram preservados para recuperação.");
+    }
+    boolean entered;
+    try {
+      entered =
+          GuardRaidAccess.teleport(
+              player,
+              destinationWorld,
+              destination.x,
+              destination.y,
+              destination.z,
+              yaw,
+              pitch,
+              raid.id);
+    } catch (Exception error) {
+      this.reconnecting.add(player.getUUID());
+      return this.reply(source, "Teleporte suspenso; aguardando recuperar seus itens e retorno.");
+    }
+    if (!entered) {
+      try {
+        RaidSessionInventory.restore(player);
+      } catch (Exception error) {
+        this.reconnecting.add(player.getUUID());
+        return this.reply(source, "Entrada recusada; aguardando recuperar seus itens.");
+      }
       this.state.returns.remove(key);
       this.save();
+      try {
+        RaidSessionInventory.flush(player);
+      } catch (Exception error) {
+        LOG.warn("Inventário preservado", error);
+      }
       return this.reply(
           source, "Entrada bloqueada pela proteção da região. Avise a administração.");
     }
@@ -1903,6 +1928,7 @@ public final class ShirokaiRaids implements ModInitializer {
       }
       player.fallDistance = 0.0f;
       RaidInventory.removeRaidBalls(player);
+      RaidSessionInventory.restore(player);
       RaidReturnPersistence.saveAndVerify(this.server, player);
       RaidState.ArenaExit exit = this.state.arenaExits.remove(player.getUUID().toString());
       this.state.returns.remove(player.getUUID().toString());
@@ -2578,6 +2604,17 @@ public final class ShirokaiRaids implements ModInitializer {
   }
 
   private void retryRewards() {
+    if (this.tick % 20L == 0L) {
+      for (ServerPlayer player : this.server.getPlayerList().getPlayers()) {
+        if (RaidSessionInventory.data(player) == null || ShirokaiRaids.participating(player))
+          continue;
+        try {
+          RaidSessionInventory.flush(player);
+        } catch (Exception error) {
+          LOG.debug("Inventário guardado aguarda recuperação", error);
+        }
+      }
+    }
     RaidRewardDispatch.deliverQueued(this.rewardQueue, this, this.server);
     if (this.tick % 100L == 0L) {
       RaidRewardDispatch.maintain(this.state, this.server);

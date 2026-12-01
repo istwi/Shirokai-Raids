@@ -1,4 +1,4 @@
-A versão atual é **0.1.35-rewards.2**. Consulte os [testes de saída e recompensas](TESTES_SAIDA_RECOMPENSAS.md).
+A versão atual é **0.1.35-inventory.1**. Consulte os [testes do inventário guardado](TESTES_INVENTARIO_GUARDADO.md) e os [testes de saída e recompensas](TESTES_SAIDA_RECOMPENSAS.md).
 
 Este documento registra a validação anterior da consolidação 0.1.35-rewards.1.
 

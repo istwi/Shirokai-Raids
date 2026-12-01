@@ -33,6 +33,7 @@ with zipfile.ZipFile(jar) as z:
         assert not name.startswith(('com/necro/raid/dens/', 'assets/cobblemonraiddens/',
                                     'data/cobblemonraiddens/')), f'Conteúdo Raid Dens incorporado: {name}'
         assert not name.startswith('com/shirokai/raids/integration/'), 'Fixture vazou para produção'
+        assert not name.startswith(('com/shirokai/raids/SessionInventoryIntegration', 'com/shirokai/raids/ExitRewardsIntegration')), 'Fixture de inventário vazou para produção'
         assert not name.startswith('com/shirokai/raids/RewardRecoveryIntegration'), 'Fixture de recuperação vazou para produção'
         assert not name.startswith('com/shirokai/raids/RaidMenuIntegration'), 'Fixture de menu vazou para produção'
         assert not name.startswith('com/shirokai/raids/OperationsIntegration'), 'Fixture operacional vazou para produção'

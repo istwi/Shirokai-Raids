@@ -4,7 +4,7 @@ set -euo pipefail
 cd /workspace/Shirokai-Raids
 source scripts/cloud-env.sh
 raids_test_mode=${SHIROKAI_INTEGRATION_MODE:-teleport}
-case "$raids_test_mode" in teleport|combat|challenge|capture|rewards|catalog|admin|victory|exitrewards) ;; *) echo 'Modo de integração inválido' >&2; exit 1 ;; esac
+case "$raids_test_mode" in teleport|combat|challenge|capture|rewards|catalog|admin|victory|exitrewards|sessioninventory|exitinventory) ;; *) echo 'Modo de integração inválido' >&2; exit 1 ;; esac
 raids_test_root=$(mktemp -d "/workspace/shared/raids-${raids_test_mode}-test.XXXXXXXX")
 python3 - "$raids_test_root" "$raids_test_mode" <<'PY'
 from pathlib import Path
@@ -45,6 +45,10 @@ print(f'Mundo descartável: {root}')
 PY
 read -r -a raids_jvm_options <<< "${GRADLE_OPTS:-}"
 (cd "$raids_test_root" && timeout 180 java "${raids_jvm_options[@]}" -Dshirokai.integration=true "-Dshirokai.integration.mode=$raids_test_mode" -Xms512M -Xmx3G -jar fabric-server-launch.jar nogui > integration.log 2>&1)
+if [ "$raids_test_mode" = sessioninventory ]; then
+    cp "$raids_test_root/session-inventory-results.json" "$raids_test_root/session-inventory-phase1.json"
+    (cd "$raids_test_root" && timeout 180 java "${raids_jvm_options[@]}" -Dshirokai.integration=true "-Dshirokai.integration.mode=$raids_test_mode" -Xms512M -Xmx3G -jar fabric-server-launch.jar nogui > restart-integration.log 2>&1)
+fi
 if [ "$raids_test_mode" = rewards ] || [ "$raids_test_mode" = catalog ]; then
     python3 - "$raids_test_root" "$raids_test_mode" <<'PY_CHECK'
 from pathlib import Path
@@ -59,7 +63,11 @@ python3 - "$raids_test_root" "$raids_test_mode" <<'PY'
 from pathlib import Path
 import json,sys
 root=Path(sys.argv[1]);mode=sys.argv[2]
-result_file = 'exit-rewards-results.json' if mode == 'exitrewards' else f'{mode}-integration-result.json'
+result_file = 'exit-rewards-results.json' if mode in ('exitrewards', 'exitinventory') else ('session-inventory-results.json' if mode == 'sessioninventory' else f'{mode}-integration-result.json')
+if mode == 'sessioninventory':
+    first=json.loads((root/'session-inventory-phase1.json').read_text())
+    assert first['passed'] is True,first
+    print(json.dumps(first,ensure_ascii=False))
 result=json.loads((root/result_file).read_text())
 assert result['passed'] is True,result
 assert result['realClients']==0,result

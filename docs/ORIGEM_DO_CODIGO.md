@@ -26,7 +26,7 @@ não significa identidade byte a byte nem prova equivalência de todo comportame
 Os cenários executados estão documentados em `VALIDACAO.md`.
 
 O JAR original intacto e seu SHA-256 estão no commit `5cfd7b2`, em `releases/`.
-A árvore atual passa a distribuir a correção `0.1.35-rewards.2`. O produto de uma nova
+A árvore atual distribui `0.1.35-inventory.1`, incluindo as correções de saída e o inventário guardado. O produto de uma nova
 compilação fica em `build/libs/`; informações de depuração, ordem de constantes
 e outras diferenças de compilação podem produzir um hash diferente.
 

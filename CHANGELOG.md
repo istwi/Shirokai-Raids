@@ -1,5 +1,14 @@
 # Alterações
 
+## 0.1.35-inventory.1
+
+- Entrada com itens: inventário principal, hotbar, armadura e mão secundária ficam guardados em playerdata.
+- A arena é acessada com os slots vazios, sem exigir guardar os itens manualmente.
+- Saída restaura slots e componentes originais antes dos prêmios.
+- Inventário e marcador de restauração são salvos e conferidos juntos para evitar duplicação em retomadas.
+- Itens extras que não cabem permanecem pendentes até haver espaço.
+- Recuperação testada com falhas de disco, recarga de playerdata, respawn e reinício real do servidor.
+
 ## 0.1.35-rewards.2
 
 - Retorno automático ao terminar a batalha individual contra o boss, preservando o dano registrado.

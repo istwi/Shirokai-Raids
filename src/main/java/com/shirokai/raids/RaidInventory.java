@@ -9,7 +9,9 @@ public final class RaidInventory {
   private RaidInventory() {}
 
   public static boolean locked(ServerPlayer player) {
-    return ShirokaiRaids.participating(player) || RaidLegacyInventory.pending(player);
+    return ShirokaiRaids.participating(player)
+        || RaidLegacyInventory.pending(player)
+        || RaidSessionInventory.active(player);
   }
 
   public static boolean emptyForEntry(ServerPlayer player) {
@@ -23,8 +25,13 @@ public final class RaidInventory {
       throw new IllegalStateException(
           "Recupere o inventário do build anterior antes de entrar na raid.");
     }
-    if (!RaidInventory.emptyForEntry(player)) {
-      throw new IllegalStateException(RaidMessages.msg("raid.inventario_vazio", new Object[0]));
+    if (RaidSessionInventory.data(player) != null) {
+      throw new IllegalStateException(
+          "Aguarde a recuperação dos itens guardados antes de entrar novamente.");
+    }
+    if (!player.containerMenu.getCarried().isEmpty()) {
+      throw new IllegalStateException(
+          "Coloque o item do cursor em um slot antes de entrar na raid.");
     }
     if (player.isCreative() || player.isSpectator()) {
       throw new IllegalStateException(RaidMessages.msg("captura.sobrevivencia", new Object[0]));

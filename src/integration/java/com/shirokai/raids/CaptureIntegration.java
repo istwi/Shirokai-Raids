@@ -317,7 +317,7 @@ public final class CaptureIntegration implements ModInitializer {
       denied = true;
     }
     require(
-        denied && player.getInventory().getItem(0).is(Items.DIAMOND),
+        !denied && player.getInventory().getItem(0).is(Items.DIAMOND),
         "Validação removeu itens pessoais");
     player.getInventory().setItem(0, ItemStack.EMPTY);
     player.getInventory().offhand.set(0, new ItemStack(Items.SHIELD));

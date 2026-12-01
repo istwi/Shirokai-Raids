@@ -115,6 +115,20 @@ public final class ExitRewardsIntegration implements ModInitializer {
     var origin = new RaidState.ReturnPosition("minecraft:overworld", 100.5, 200, 100.5, 73, 12);
     origin.raid = raid;
     state.returns.put(player.getUUID().toString(), origin);
+    if (Boolean.getBoolean("shirokai.exit.inventory")) {
+      player.getInventory().setItem(5, new ItemStack(Items.DIAMOND_SWORD));
+      player.getInventory().armor.set(0, new ItemStack(Items.DIAMOND_BOOTS));
+      player.getInventory().offhand.set(0, new ItemStack(Items.SHIELD));
+      player.getInventory().selected = 5;
+      if (scenario == 7)
+        for (int i = 0; i < 36; i++)
+          player.getInventory().setItem(i, new ItemStack(Items.STONE, 64));
+      call(mod, "save", new Class<?>[] {});
+      RaidSessionInventory.store(player);
+      check(
+          player.getInventory().save(new net.minecraft.nbt.ListTag()).isEmpty(),
+          "original inventory durably stored and cleared");
+    }
     var settings = RaidRewardSettings.defaults();
     var prize = new RaidRewardSettings.Reward("exit-proof", "item", "minecraft:diamond", 4, 4);
     prize.baseMultiplier = 1;
@@ -183,7 +197,7 @@ public final class ExitRewardsIntegration implements ModInitializer {
     if (scenario == 5)
       ((TraditionalRaidBattles) get(get(mod, "active"), "battles"))
           .challenge(player, pokemon.getUuid());
-    if (scenario == 7)
+    if (scenario == 7 && !Boolean.getBoolean("shirokai.exit.inventory"))
       for (int i = 0; i < 36; i++) player.getInventory().setItem(i, new ItemStack(Items.STONE, 64));
     call(mod, "save", new Class<?>[] {});
     journal.tick(4);
@@ -240,6 +254,19 @@ public final class ExitRewardsIntegration implements ModInitializer {
           player.position().distanceToSqr(new Vec3(100.5, 200, 100.5)) < 1e-8,
           "returned to original coordinates");
       check(player.getYRot() == 73 && player.getXRot() == 12, "original orientation preserved");
+      if (Boolean.getBoolean("shirokai.exit.inventory")) {
+        check(
+            player.getInventory().armor.get(0).is(Items.DIAMOND_BOOTS)
+                && player.getOffhandItem().is(Items.SHIELD),
+            "original armor and offhand restored");
+        if (scenario != 7)
+          check(
+              player.getInventory().getItem(5).is(Items.DIAMOND_SWORD)
+                  && player.getInventory().selected == 5,
+              "original item slot and selection restored");
+        else
+          check(count(Items.STONE) == 36 * 64, "full original inventory restored before rewards");
+      }
       returned = true;
     }
     if (scenario == 5 && reward == null) {
