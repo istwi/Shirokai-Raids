@@ -132,7 +132,7 @@ public final class RaidEvents implements ModInitializer {
               handler
                   .getPlayer()
                   .sendSystemMessage(
-                      text("Voz dos Treinadores aberta. Use /raid votar para ver as opções."));
+                      text("Voz dos Treinadores aberta. Use /raid para ver as opções."));
           } catch (Exception ignored) {
           }
         });
@@ -140,10 +140,6 @@ public final class RaidEvents implements ModInitializer {
 
   private static boolean admin(CommandSourceStack s) {
     return RaidPermissions.check(s, "shirokai.raids.admin", s.hasPermission(2));
-  }
-
-  static boolean allowedEventCommand(String command) {
-    return command.strip().matches("raid +votar(?: +[1-3])?");
   }
 
   static int execute(CommandSourceStack source, String action, String options) {
@@ -706,7 +702,7 @@ public final class RaidEvents implements ModInitializer {
     for (int i = 0; i < vote.options.size(); i++)
       text.append(i + 1).append(" = ").append(vote.options.get(i)).append("; ");
     return text
-        + "use /raid votar <número>. Restam "
+        + "vote pelo menu /raid. Restam "
         + Math.max(0, (vote.ends - System.currentTimeMillis()) / 1000)
         + "s. Um voto por jogador; pode trocar.";
   }

@@ -147,7 +147,7 @@ final class RaidRewardDispatch {
         + uncertain
         + ". "
         + (String) (legacyDelivered > 0 ? legacyDelivered + " item(ns) entregue(s). " : "")
-        + "Veja /raid recompensas; cada entrega concluída é confirmada no chat.";
+        + "Veja as pendências nos registros do menu /raid.";
   }
 
   static void configure(RaidRewardJournal journal, MinecraftServer server) {

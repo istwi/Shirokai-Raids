@@ -57,7 +57,7 @@ final class RaidMenu extends ChestMenu {
     int pages = Math.max(1, (size + PAGE_SIZE - 1) / PAGE_SIZE);
     int page = Math.max(0, Math.min(requestedPage, pages - 1));
     String title =
-        (global ? msg("textos.ranking") + label(metric) : msg("textos.suas_ultimas_raids"))
+        (global ? "Raid · Ranking de " + label(metric).toLowerCase(Locale.ROOT) : "Raid · Histórico")
             + " | "
             + (page + 1)
             + "/"

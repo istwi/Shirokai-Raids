@@ -21,9 +21,7 @@ Não apague o estado ou os recibos de recompensas durante uma atualização.
 ## Uso
 
 - `/raid`: abre o painel de informações da raid.
-- `/raid entrar` e `/raid sair`: entrada na arena e retorno à origem.
-- `/raid recompensas`: consulta e solicita as entregas pendentes.
-- `/raid eventos`: consulta os eventos; `/raid votar` participa de uma votação aberta.
+- Pelo menu `/raid`, o jogador entra ou sai da arena, consulta registros, resgata recompensas e vota quando houver votação ativa.
 - `/raidadmin`: painel administrativo; a equipe precisa das permissões apropriadas.
 - `/raidadmin setspawn`: configura a arena; `/raidadmin setentrada` define sua entrada.
 - `/raidadmin iniciar <boss>` e `/raidadmin parar`: controle manual.

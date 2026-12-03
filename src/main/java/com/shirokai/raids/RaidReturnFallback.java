@@ -250,10 +250,10 @@ public final class RaidReturnFallback {
           + (DESTINATION_FAILURES.contains(reason)
               ? "O spawn alternativo também não pôde ser confirmado. Avise um administrador e"
                     + " confira o console."
-              : "Tente /raid sair novamente após corrigir essa condição.");
+              : "Tente sair da raid pelo menu /raid novamente após corrigir essa condição.");
     } catch (Exception e) {
       LOG.warn("Motivo do retorno indisponível", e);
-      return "Retorno pendente. Tente /raid sair novamente e confira o console.";
+      return "Retorno pendente. Tente sair da raid pelo menu /raid novamente e confira o console.";
     }
   }
 }

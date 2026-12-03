@@ -229,54 +229,10 @@ public final class ShirokaiRaids implements ModInitializer {
         });
     CommandRegistrationCallback.EVENT.register(
         (dispatcher, registries, environment) -> {
-          LiteralArgumentBuilder raid =
-              (LiteralArgumentBuilder)
-                  ((LiteralArgumentBuilder)
-                          Commands.literal("raid")
-                              .requires(s -> RaidPermissions.check(s, "shirokai.raids.use", true)))
-                      .executes(c -> this.raidCommand((CommandSourceStack) c.getSource()));
-          raid.then(
-              ((LiteralArgumentBuilder)
-                      Commands.literal("entrar")
-                          .requires(s -> RaidPermissions.check(s, "shirokai.raids.join", true)))
-                  .executes(c -> this.join((CommandSourceStack) c.getSource())));
-          raid.then(
-              Commands.literal("sair")
-                  .executes(c -> this.leave((CommandSourceStack) c.getSource())));
-          raid.then(
-              Commands.literal("tempo")
-                  .executes(c -> this.info((CommandSourceStack) c.getSource())));
-          raid.then(
-              Commands.literal("dano")
-                  .executes(c -> this.damage((CommandSourceStack) c.getSource())));
-          raid.then(
-              Commands.literal("top")
-                  .executes(c -> this.ranking((CommandSourceStack) c.getSource())));
-          raid.then(
-              Commands.literal("menu")
-                  .executes(c -> this.raidCommand((CommandSourceStack) c.getSource())));
-          raid.then(
-              Commands.literal("historico")
-                  .executes(c -> this.openRaidMenu((CommandSourceStack) c.getSource(), false)));
-          raid.then(
-              Commands.literal("ranking")
-                  .executes(c -> this.openRaidMenu((CommandSourceStack) c.getSource(), true)));
-          raid.then(
-              ((LiteralArgumentBuilder)
-                      Commands.literal("recompensas")
-                          .requires(s -> RaidPermissions.check(s, "shirokai.raids.rewards", true)))
-                  .executes(c -> this.pendingMenu((CommandSourceStack) c.getSource())));
-          raid.then(
-              ((LiteralArgumentBuilder)
-                      Commands.literal("pendentes")
-                          .requires(s -> RaidPermissions.check(s, "shirokai.raids.rewards", true)))
-                  .executes(c -> this.pendingMenu((CommandSourceStack) c.getSource())));
-          raid.then(
-              ((LiteralArgumentBuilder)
-                      Commands.literal("resgatar")
-                          .requires(s -> RaidPermissions.check(s, "shirokai.raids.rewards", true)))
-                  .executes(c -> this.claim((CommandSourceStack) c.getSource())));
-          dispatcher.register(raid);
+          dispatcher.register(
+              Commands.literal("raid")
+                  .requires(s -> RaidPermissions.check(s, "shirokai.raids.use", true))
+                  .executes(c -> this.raidCommand(c.getSource())));
           LiteralArgumentBuilder admin =
               (LiteralArgumentBuilder)
                   ((LiteralArgumentBuilder)
@@ -844,6 +800,13 @@ public final class ShirokaiRaids implements ModInitializer {
     boolean joined = this.state.returns.containsKey(player.getUUID().toString());
     RaidOverviewMenu.open(
         player, this::overview, joined,
+        this.healthy ? this.state.events.vote : null,
+        (vote, index) -> {
+          if (this.state.events.vote == vote) {
+            RaidEvents.execute(player.createCommandSourceStack(), "votar", Integer.toString(index + 1));
+          }
+          this.raidCommand(player.createCommandSourceStack());
+        },
         () -> {
           if (this.state.returns.containsKey(player.getUUID().toString())) this.leave(player.createCommandSourceStack());
           else this.join(player.createCommandSourceStack());
@@ -896,9 +859,10 @@ public final class ShirokaiRaids implements ModInitializer {
         .max(java.util.Comparator.comparingLong(RaidArchive.History::ended));
     if (this.healthy && this.active != null) {
       lines.add(this.config.automaticRaids
-          ? "Próxima raid: contagem começa após o evento atual."
+          ? "Próxima raid: após o evento atual."
           : RaidMessages.msg("textos.aguardando_evento_manual"));
     }
+    lines.add("");
     if (last.isPresent()) {
       var raid = last.get();
       var date = java.time.format.DateTimeFormatter.ofPattern("dd/MM HH:mm")
@@ -909,18 +873,15 @@ public final class ShirokaiRaids implements ModInitializer {
         case CANCELLED -> "Cancelada";
         case INTERRUPTED -> "Interrompida";
       };
-      lines.add("Última raid registrada: " + raid.boss());
-      lines.add("Resultado: " + result + " · " + date.format(java.time.Instant.ofEpochMilli(raid.ended())));
-      lines.add("Duração: " + RaidTime.format(Math.max(0L, (raid.ended() - raid.started()) / 1000L)));
+      lines.add("Última raid: " + raid.boss());
+      String duration = RaidTime.format(Math.max(0L, (raid.ended() - raid.started()) / 1000L));
+      lines.add(result + " · " + date.format(java.time.Instant.ofEpochMilli(raid.ended())));
+      lines.add("Duração: " + duration);
     } else {
       lines.add("Última raid: sem registro.");
     }
     lines.add("");
-    lines.add(RaidMessages.msg("textos.envie_seu_pokemon_e_desafie_com_r"));
-    lines.add(
-        RaidMessages.msg("textos.entre_para_enfrentar_o_boss_dentro_da_arena", new Object[0]));
-    lines.add(
-        RaidMessages.msg("textos.sair_devolve_voce_ao_local_anterior_a_entrada", new Object[0]));
+    lines.add("Na arena, envie seu Pokémon e aperte R para desafiar o boss.");
     return lines;
   }
 
@@ -1873,7 +1834,7 @@ public final class ShirokaiRaids implements ModInitializer {
           RaidMessages.chat(
               "Retorno da raid pendente: "
                   + (String) reason
-                  + ". Autenticação continua permitida; nova tentativa controlada ou /raid sair."));
+                  + ". Autenticação continua permitida; nova tentativa controlada ou a opção Sair da raid no /raid."));
     }
     return false;
   }

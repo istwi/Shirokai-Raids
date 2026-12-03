@@ -23,8 +23,8 @@ class PersistenceTest {
   }
 
   @Test
-  void commandLockAllowsOnlyExitAndRaidMenu() {
-    for (String command : List.of("raid", "raid sair", "raid menu", "  raid sair  "))
+  void commandLockAllowsOnlyRaidMenu() {
+    for (String command : List.of("raid", "  raid  "))
       assertTrue(RaidCommands.allowedDuringRaid(command), command);
     for (String command :
         List.of(
@@ -32,6 +32,9 @@ class PersistenceTest {
             "home",
             "tp 0 64 0",
             "raid entrar",
+            "raid sair",
+            "raid menu",
+            "raid votar 1",
             "raid lobby",
             "raid ranking",
             "raidadmin parar",

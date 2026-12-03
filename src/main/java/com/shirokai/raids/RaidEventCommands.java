@@ -177,28 +177,6 @@ final class RaidEventCommands {
                                                     + speciesArg(c, "terceiro")))))));
     admin.then(event);
     dispatcher.register(admin);
-    dispatcher.register(
-        Commands.literal("raid")
-            .then(
-                Commands.literal("votar")
-                    .executes(c -> run(c.getSource(), "votar", ""))
-                    .then(
-                        Commands.argument("numero", StringArgumentType.word())
-                            .suggests(
-                                (c, b) -> {
-                                  var vote = RaidEvents.state(RaidEvents.mod()).events.vote;
-                                  var options = new ArrayList<String>();
-                                  if (vote != null)
-                                    for (int i = 1; i <= vote.options.size(); i++)
-                                      options.add(Integer.toString(i));
-                                  return SharedSuggestionProvider.suggest(options, b);
-                                })
-                            .executes(
-                                c ->
-                                    run(
-                                        c.getSource(),
-                                        "votar",
-                                        StringArgumentType.getString(c, "numero"))))));
   }
 
   private static LiteralArgumentBuilder<CommandSourceStack> value(

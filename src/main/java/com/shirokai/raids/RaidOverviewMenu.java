@@ -3,6 +3,7 @@ package com.shirokai.raids;
 import static com.shirokai.raids.RaidMessages.msg;
 
 import java.util.List;
+import java.util.function.BiConsumer;
 import java.util.function.Supplier;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.component.DataComponents;
@@ -17,21 +18,27 @@ import net.minecraft.world.item.component.ItemLore;
 
 /** Server-only information and navigation menu; no inventory manipulation. */
 final class RaidOverviewMenu extends ChestMenu {
+  private static final int JOIN = 10, LEAVE = 11, INFO = 13, RECORDS = 15;
   private final ServerPlayer viewer;
+  private final boolean joined;
+  private final RaidEventState.Vote vote;
+  private final BiConsumer<RaidEventState.Vote, Integer> castVote;
   private final Runnable participation, refresh, records;
 
   static void open(
       ServerPlayer viewer,
       Supplier<List<String>> info,
       boolean joined,
+      RaidEventState.Vote vote,
+      BiConsumer<RaidEventState.Vote, Integer> castVote,
       Runnable participation,
       Runnable refresh,
       Runnable records) {
     viewer.openMenu(
         new SimpleMenuProvider(
             (id, inventory, player) ->
-                new RaidOverviewMenu(id, viewer, info.get(), joined, participation, refresh, records),
-            Component.literal(msg("textos.raid_informacoes"))));
+                new RaidOverviewMenu(id, viewer, info.get(), joined, vote, castVote, participation, refresh, records),
+            Component.literal("Raids · Visão geral")));
   }
 
   private RaidOverviewMenu(
@@ -39,11 +46,16 @@ final class RaidOverviewMenu extends ChestMenu {
       ServerPlayer viewer,
       List<String> info,
       boolean joined,
+      RaidEventState.Vote vote,
+      BiConsumer<RaidEventState.Vote, Integer> castVote,
       Runnable participation,
       Runnable refresh,
       Runnable records) {
     super(MenuType.GENERIC_9x3, id, viewer.getInventory(), new SimpleContainer(27), 3);
     this.viewer = viewer;
+    this.joined = joined;
+    this.vote = vote;
+    this.castVote = castVote;
     this.participation = participation;
     this.records = records;
     this.refresh = refresh;
@@ -52,23 +64,35 @@ final class RaidOverviewMenu extends ChestMenu {
         icon(slot, Items.GRAY_STAINED_GLASS_PANE, " ", List.of(), ChatFormatting.GRAY);
       }
     }
-    icon(11, RaidMenuIcons.cobblemon(joined ? "eject_button" : "poke_ball", Items.NETHER_STAR),
-        msg(joined ? "textos.sair_da_raid" : "textos.entrar_na_raid"),
-        List.of(msg(joined ? "textos.retorne_ao_local_anterior_a_entrada" : "textos.teleporte_para_a_arena_do_boss")),
-        joined ? ChatFormatting.RED : ChatFormatting.GREEN);
+    icon(JOIN, RaidMenuIcons.cobblemon("auspicious_armor", Items.GOLDEN_CHESTPLATE),
+        msg("textos.entrar_na_raid"),
+        List.of(joined ? "Você já está na arena." : "Clique para ir à arena."),
+        joined ? ChatFormatting.GRAY : ChatFormatting.GREEN);
+    icon(LEAVE, RaidMenuIcons.cobblemon("malicious_armor", Items.NETHERITE_CHESTPLATE),
+        msg("textos.sair_da_raid"),
+        List.of(joined ? "Clique para voltar ao local de entrada." : "Você está fora da arena."),
+        joined ? ChatFormatting.RED : ChatFormatting.GRAY);
     var details = new java.util.ArrayList<>(info);
     details.add("");
-    details.add(msg("textos.clique_para_atualizar_as_informacoes"));
-    icon(13, RaidMenuIcons.cobblemon("pokedex_white", Items.NETHER_STAR), msg("textos.informacoes_da_raid"), details, ChatFormatting.GOLD);
-    icon(15, RaidMenuIcons.cobblemon("relic_coin", Items.BOOK), "Registros da raid",
-        List.of("Histórico, rankings e recompensas pendentes."), ChatFormatting.AQUA);
+    details.add("Clique para atualizar.");
+    icon(INFO, RaidMenuIcons.cobblemon("cleanse_tag", Items.PAPER),
+        "Informações da raid", details, ChatFormatting.RED);
+    icon(RECORDS, RaidMenuIcons.cobblemon("sachet", Items.BUNDLE),
+        "Recompensas e registros",
+        List.of("Veja suas pendências, histórico e rankings."), ChatFormatting.LIGHT_PURPLE);
+    if (vote != null) {
+      for (int i = 0; i < vote.options.size(); i++) {
+        icon(21 + i, Items.PAPER, vote.options.get(i),
+            List.of("Clique para votar no próximo boss."), ChatFormatting.AQUA);
+      }
+    }
   }
 
   private void icon(int slot, Item item, String name, List<String> lore, ChatFormatting color) {
     var stack = new ItemStack(item);
     stack.set(
         DataComponents.CUSTOM_NAME,
-        Component.literal(name).withStyle(style -> style.withColor(color).withItalic(false)));
+        Component.literal(name).withStyle(style -> style.withColor(color).withBold(!name.isBlank()).withItalic(false)));
     stack.set(
         DataComponents.LORE,
         new ItemLore(
@@ -79,7 +103,8 @@ final class RaidOverviewMenu extends ChestMenu {
                             Component.literal(line)
                                 .withStyle(
                                     style ->
-                                        style.withColor(ChatFormatting.GRAY).withItalic(false)))
+                                        style.withColor(line.startsWith("Clique") ? ChatFormatting.AQUA : ChatFormatting.GRAY)
+                                            .withItalic(false)))
                 .toList()));
     getContainer().setItem(slot, stack);
   }
@@ -108,10 +133,17 @@ final class RaidOverviewMenu extends ChestMenu {
       return;
     }
     if (type == ClickType.PICKUP && button == 0) {
-      if (slot == 11 || slot == 15 || slot == 13) {
+      int option = slot - 21;
+      if (vote != null && option >= 0 && option < vote.options.size()) {
         viewer.closeContainer();
-        if (slot == 11) participation.run();
-        else if (slot == 15) records.run();
+        castVote.accept(vote, option);
+        return;
+      }
+      boolean canParticipate = slot == (joined ? LEAVE : JOIN);
+      if (canParticipate || slot == RECORDS || slot == INFO) {
+        viewer.closeContainer();
+        if (canParticipate) participation.run();
+        else if (slot == RECORDS) records.run();
         else refresh.run();
         return;
       }

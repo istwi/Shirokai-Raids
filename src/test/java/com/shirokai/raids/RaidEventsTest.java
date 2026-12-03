@@ -219,8 +219,8 @@ class RaidEventsTest {
 
   @Test
   void ordinaryPlayersOnlyGainReadAndVoteRoutes() {
-    assertFalse(RaidEvents.allowedEventCommand("raid eventos"));
-    assertTrue(RaidEvents.allowedEventCommand("raid votar 2"));
+    assertFalse(RaidCommands.allowedDuringRaid("raid eventos"));
+    assertFalse(RaidCommands.allowedDuringRaid("raid votar 2"));
     for (var s :
         List.of(
             "raid evento drop 2",
@@ -228,7 +228,7 @@ class RaidEventsTest {
             "raid eventos foo",
             "raid votar 0",
             "raid votar 1 extra",
-            "op player")) assertFalse(RaidEvents.allowedEventCommand(s));
+            "op player")) assertFalse(RaidCommands.allowedDuringRaid(s));
   }
 
   @Test

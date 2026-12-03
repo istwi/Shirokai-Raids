@@ -71,7 +71,7 @@ final class PendingRewardMenu extends ChestMenu {
             (id, inventory, p) ->
                 new PendingRewardMenu(
                     id, player, state, zone, page, pages, available, attempt, entries),
-            Component.literal("Recompensas pendentes · " + (page + 1) + "/" + pages)));
+            Component.literal("Raid · Recompensas | " + (page + 1) + "/" + pages)));
   }
 
   private PendingRewardMenu(

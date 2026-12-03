@@ -279,7 +279,7 @@ final class RaidAutomaticEvents {
     if (vote != null)
       RaidEvents.announce(
           "Arceus ouviu os treinadores! &eVoz dos Treinadores&f aberta para a próxima raid. Use"
-              + " &e/raid votar&f.");
+              + " &e/raid&f.");
     else
       RaidEvents.announce(
           "Arceus sorriu para os treinadores! A próxima raid terá &e" + name + "&f.");
