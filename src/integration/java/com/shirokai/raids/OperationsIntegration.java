@@ -142,7 +142,7 @@ public final class OperationsIntegration {
         }
     player.closeContainer();
     dispatcher.execute("raid recompensas", source);
-    player.containerMenu.clicked(22, 0, ClickType.PICKUP, player);
+    player.containerMenu.clicked(RaidPlayerView.LEFT_ACTION, 0, ClickType.PICKUP, player);
     int apples =
         player.getInventory().items.stream()
             .filter(s -> s.is(Items.APPLE))
@@ -150,7 +150,7 @@ public final class OperationsIntegration {
             .sum();
     require(
         apples == 4 && state.pending.get(owner).isEmpty(), "Botão não usou a entrega persistente");
-    player.containerMenu.clicked(22, 0, ClickType.PICKUP, player);
+    player.containerMenu.clicked(RaidPlayerView.LEFT_ACTION, 0, ClickType.PICKUP, player);
     require(
         player.getInventory().items.stream()
                 .filter(s -> s.is(Items.APPLE))

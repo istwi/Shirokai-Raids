@@ -64,7 +64,7 @@ final class PendingRewardMenu extends ChestMenu {
                     && g.status != RaidRewardJournal.Status.DONE
                     && g.status != RaidRewardJournal.Status.SKIPPED)
         .forEach(g -> entries.add(new Entry(null, (RaidRewardJournal.Grant) g)));
-    int pages = Math.max(1, (entries.size() + 17) / 18);
+    int pages = Math.max(1, (entries.size() + RaidPlayerView.PAGE_SIZE - 1) / RaidPlayerView.PAGE_SIZE);
     int page = Math.max(0, Math.min(pages - 1, requestedPage));
     player.openMenu(
         new SimpleMenuProvider(
@@ -84,7 +84,7 @@ final class PendingRewardMenu extends ChestMenu {
       BooleanSupplier available,
       Runnable attempt,
       List<Entry> entries) {
-    super(MenuType.GENERIC_9x3, id, player.getInventory(), new SimpleContainer(27), 3);
+    super(MenuType.GENERIC_9x6, id, player.getInventory(), new SimpleContainer(54), 6);
     this.viewer = player;
     this.state = state;
     this.zone = zone;
@@ -93,9 +93,9 @@ final class PendingRewardMenu extends ChestMenu {
     this.available = available;
     this.attempt = attempt;
     this.entries = List.copyOf(entries);
-    for (int i = 0; i < 18 && page * 18 + i < entries.size(); ++i) {
+    for (int i = 0; i < RaidPlayerView.PAGE_SIZE && page * RaidPlayerView.PAGE_SIZE + i < entries.size(); ++i) {
       ItemStack stack;
-      Entry entry = entries.get(page * 18 + i);
+      Entry entry = entries.get(page * RaidPlayerView.PAGE_SIZE + i);
       ArrayList<Component> lore = new ArrayList<Component>();
       if (entry.modular != null) {
         RaidRewardJournal.Grant grant = entry.modular;
@@ -108,7 +108,8 @@ final class PendingRewardMenu extends ChestMenu {
                 : ShirokaiRaids.rewardName(type, reference);
         stack.set(
             DataComponents.CUSTOM_NAME,
-            Component.literal(label + " ×" + grant.choice.amount.toPlainString()));
+            Component.literal(label + " ×" + grant.choice.amount.toPlainString())
+                .withStyle(style -> style.withItalic(false)));
         lore.add(
             Component.literal("Categoria: " + (grant.scope.equals("special") ? "TOP 3" : "Geral")));
         lore.add(
@@ -121,57 +122,44 @@ final class PendingRewardMenu extends ChestMenu {
                       default -> grant.status.toString();
                     })));
         lore.add(Component.literal(RaidRewardDispatch.reason(state, player, grant)));
-        lore.add(Component.literal("Prêmio: " + reference));
-        lore.add(Component.literal("Raid: " + grant.raid));
-        lore.add(Component.literal("Transação: " + grant.id));
       } else {
         RaidState.Pending reward = entry.legacy;
         stack = new ItemStack(PendingRewardMenu.item("item", reward.item));
         lore.add(Component.literal("Quantidade pendente: " + reward.count));
-        lore.add(Component.literal("Raid: " + reward.raid));
-        lore.add(
-            Component.literal(
-                RaidInventory.locked(player)
-                    ? "Finalize a captura e saia da raid"
-                    : "Entrega sujeita a espaço e confirmação do recibo"));
-        lore.add(Component.literal("Prêmio: " + reward.item));
+        if (RaidInventory.locked(player)) {
+          lore.add(Component.literal("Finalize a captura e saia da raid"));
+        }
       }
-      lore.add(Component.literal("Clique no prêmio para resgatar, ou use o botão de resgate."));
-      stack.set(DataComponents.LORE, new ItemLore(lore));
-      this.getContainer().setItem(i, stack);
+      if (!RaidInventory.locked(player)
+          && (entry.modular == null || entry.modular.status == RaidRewardJournal.Status.PENDING)) {
+        lore.add(Component.literal("Clique para resgatar").withStyle(net.minecraft.ChatFormatting.AQUA));
+      }
+      stack.set(DataComponents.LORE, new ItemLore(lore.stream()
+          .<Component>map(line -> line.copy().withStyle(style -> style.withItalic(false))).toList()));
+      this.getContainer().setItem(RaidPlayerView.contentSlot(i), stack);
     }
     if (entries.isEmpty()) {
       this.getContainer()
-          .setItem(4, PendingRewardMenu.icon(Items.PAPER, "Nenhuma recompensa pendente"));
+          .setItem(13, PendingRewardMenu.icon(Items.PAPER, "Nenhuma recompensa pendente"));
     }
+    RaidPlayerView.frame(getContainer());
     if (page > 0) {
       this.getContainer()
           .setItem(
-              18,
+              RaidPlayerView.PREVIOUS,
               PendingRewardMenu.icon(
                   Items.ARROW, RaidMessages.msg("textos.pagina_anterior", new Object[0])));
     }
-    this.getContainer()
-        .setItem(
-            19,
-            PendingRewardMenu.icon(
-                Items.BOOK, RaidMessages.msg("textos.historico_pessoal", new Object[0])));
-    this.getContainer()
-        .setItem(
-            20,
-            PendingRewardMenu.icon(
-                Items.GOLD_INGOT, RaidMessages.msg("textos.ranking_global", new Object[0])));
-    this.getContainer()
-        .setItem(21, PendingRewardMenu.icon(Items.EMERALD, "Pendências: " + entries.size()));
+    getContainer().setItem(RaidPlayerView.SLOT, RaidPlayerView.REWARDS.selector(player));
     boolean claimable =
         entries.stream()
             .anyMatch(
                 e -> e.legacy != null || e.modular.status == RaidRewardJournal.Status.PENDING);
     this.getContainer()
         .setItem(
-            22,
+            RaidPlayerView.LEFT_ACTION,
             PendingRewardMenu.icon(
-                !claimable || RaidInventory.locked(player) ? Items.GRAY_DYE : Items.LIME_DYE,
+                !claimable || RaidInventory.locked(player) ? Items.GRAY_DYE : RaidMenuIcons.cobblemon("revive", Items.LIME_DYE),
                 RaidInventory.locked(player)
                     ? "Saia da raid antes de receber itens"
                     : (claimable
@@ -181,21 +169,11 @@ final class PendingRewardMenu extends ChestMenu {
                             : "Pendências em conferência; contate a administração"))));
     this.getContainer()
         .setItem(
-            23, PendingRewardMenu.icon(Items.CLOCK, "Atualizar lista e situação das entregas"));
-    this.getContainer()
-        .setItem(
-            24,
-            PendingRewardMenu.icon(
-                Items.PAPER, "Sem espaço: preservado. Em conferência: contate a administração."));
-    this.getContainer()
-        .setItem(
-            25,
-            PendingRewardMenu.icon(
-                Items.BARRIER, RaidMessages.msg("textos.fechar", new Object[0])));
+            RaidPlayerView.RIGHT_ACTION, PendingRewardMenu.icon(RaidMenuIcons.cobblemon("eject_button", Items.BARRIER), "Voltar ao menu da raid"));
     if (page + 1 < pages) {
       this.getContainer()
           .setItem(
-              26,
+              RaidPlayerView.NEXT,
               PendingRewardMenu.icon(
                   Items.ARROW, RaidMessages.msg("textos.proxima_pagina", new Object[0])));
     }
@@ -235,7 +213,7 @@ final class PendingRewardMenu extends ChestMenu {
 
   private static ItemStack icon(Item item, String name) {
     ItemStack stack = new ItemStack(item);
-    stack.set(DataComponents.CUSTOM_NAME, Component.literal(name));
+    stack.set(DataComponents.CUSTOM_NAME, Component.literal(name).withStyle(style -> style.withItalic(false)));
     return stack;
   }
 
@@ -265,9 +243,14 @@ final class PendingRewardMenu extends ChestMenu {
       this.viewer.closeContainer();
       return;
     }
+    if (type == ClickType.PICKUP && slot == RaidPlayerView.SLOT && (button == 0 || button == 1)) {
+      RaidPlayerView.REWARDS.cycle(viewer, state, zone, available, button == 0 ? 1 : -1);
+      return;
+    }
     if (type == ClickType.PICKUP && button == 0) {
-      if (slot >= 0 && slot < 18 && this.page * 18 + slot < this.entries.size()) {
-        Entry entry = this.entries.get(this.page * 18 + slot);
+      int index = RaidPlayerView.contentIndex(slot);
+      if (index >= 0 && this.page * RaidPlayerView.PAGE_SIZE + index < this.entries.size()) {
+        Entry entry = this.entries.get(this.page * RaidPlayerView.PAGE_SIZE + index);
         if (entry.modular != null) {
           RaidRewardDispatch.requestOne(this.state, this.viewer, entry.modular.id);
           PendingRewardMenu.open(
@@ -275,37 +258,25 @@ final class PendingRewardMenu extends ChestMenu {
           return;
         }
       }
-      if (slot == 25) {
-        this.viewer.closeContainer();
+      if (slot == RaidPlayerView.RIGHT_ACTION) {
+        ShirokaiRaids.openOverviewMenu(viewer);
         return;
       }
-      if (slot == 19 || slot == 20) {
-        RaidMenu.open(
-            this.viewer,
-            this.state,
-            this.zone,
-            slot == 20,
-            RaidArchive.Metric.PARTICIPATIONS,
-            0,
-            this.available);
-        return;
-      }
-      if (slot == 22) {
+      if (slot == RaidPlayerView.LEFT_ACTION) {
         this.attempt.run();
         if (!this.available.getAsBoolean()) {
           this.viewer.closeContainer();
           return;
         }
       }
-      if (slot == 22
-          || slot == 23
-          || slot == 18 && this.page > 0
-          || slot == 26 && this.page + 1 < this.pages) {
+      if (slot == RaidPlayerView.LEFT_ACTION
+          || slot == RaidPlayerView.PREVIOUS && this.page > 0
+          || slot == RaidPlayerView.NEXT && this.page + 1 < this.pages) {
         PendingRewardMenu.open(
             this.viewer,
             this.state,
             this.zone,
-            slot == 18 ? this.page - 1 : (slot == 26 ? this.page + 1 : this.page),
+            slot == RaidPlayerView.PREVIOUS ? this.page - 1 : (slot == RaidPlayerView.NEXT ? this.page + 1 : this.page),
             this.available,
             this.attempt);
       }

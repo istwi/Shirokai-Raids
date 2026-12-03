@@ -2,6 +2,10 @@ package com.shirokai.raids;
 
 import static com.shirokai.raids.RaidMessages.msg;
 
+import com.mojang.authlib.properties.PropertyMap;
+import java.util.Optional;
+import java.util.UUID;
+import net.minecraft.world.item.component.ResolvableProfile;
 import java.time.*;
 import java.time.format.DateTimeFormatter;
 import java.util.*;
@@ -21,7 +25,7 @@ import net.minecraft.world.item.component.ItemLore;
 
 /** Ordinary chest protocol, entirely read-only, including the visible player inventory. */
 final class RaidMenu extends ChestMenu {
-  static final int PAGE_SIZE = 18;
+  static final int PAGE_SIZE = RaidPlayerView.PAGE_SIZE;
   private final ServerPlayer viewer;
   private final RaidState state;
   private final ZoneId zone;
@@ -75,7 +79,7 @@ final class RaidMenu extends ChestMenu {
       int page,
       int pages,
       BooleanSupplier available) {
-    super(MenuType.GENERIC_9x3, id, viewer.getInventory(), new SimpleContainer(27), 3);
+    super(MenuType.GENERIC_9x6, id, viewer.getInventory(), new SimpleContainer(54), 6);
     this.viewer = viewer;
     this.state = state;
     this.zone = zone;
@@ -87,24 +91,40 @@ final class RaidMenu extends ChestMenu {
     render();
   }
 
+  private void setPlayerHead(int slot, ItemStack head, UUID id) {
+    getContainer().setItem(slot, head);
+    var server = viewer.getServer();
+    var online = server.getPlayerList().getPlayer(id);
+    if (online != null && online.getGameProfile().getProperties().containsKey("textures")) {
+      head.set(DataComponents.PROFILE, new ResolvableProfile(online.getGameProfile()));
+    } else {
+      var profile = new ResolvableProfile(Optional.empty(), Optional.of(id), new PropertyMap());
+      head.set(DataComponents.PROFILE, profile);
+      profile.resolve().thenAccept(resolved -> {
+        if (!resolved.properties().containsKey("textures")) return;
+        server.execute(() -> {
+          if (viewer.containerMenu != this || getContainer().getItem(slot) != head) return;
+          head.set(DataComponents.PROFILE, resolved);
+          broadcastChanges();
+        });
+      });
+    }
+  }
+
   private void render() {
     var container = getContainer();
-    for (int i = 18; i < 27; i++)
-      container.setItem(i, icon(Items.GRAY_STAINED_GLASS_PANE, " ", List.of()));
     if (global) {
       var entries = state.archive.ranking(metric);
       for (int i = 0; i < PAGE_SIZE && page * PAGE_SIZE + i < entries.size(); i++) {
         var row = entries.get(page * PAGE_SIZE + i);
-        container.setItem(
-            i,
-            icon(
-                Items.PLAYER_HEAD,
-                "#" + row.rank() + " — " + row.totals().name(),
-                totalsLore(row.totals())));
+        int slot = RaidPlayerView.contentSlot(i);
+        var head = icon(Items.PLAYER_HEAD, "#" + row.rank() + " — " + row.totals().name(),
+            totalsLore(row.totals()));
+        setPlayerHead(slot, head, UUID.fromString(row.player()));
       }
       if (entries.isEmpty())
         container.setItem(
-            4,
+            13,
             icon(
                 Items.PAPER,
                 msg("textos.ranking_ainda_vazio"),
@@ -116,7 +136,6 @@ final class RaidMenu extends ChestMenu {
         var lore = new ArrayList<Component>();
         var format = DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm").withZone(zone);
         lore.add(text(msg("textos.data") + format.format(Instant.ofEpochMilli(entry.ended()))));
-        lore.add(text(msg("textos.fuso") + zone));
         lore.add(text(msg("textos.resultado") + outcome(entry.outcome())));
         lore.add(
             text(
@@ -141,8 +160,7 @@ final class RaidMenu extends ChestMenu {
                     + (entry.rank() == 0 ? msg("textos.sem_dano") : "#" + entry.rank())
                     + msg("textos.participantes")
                     + entry.participants()));
-        lore.add(text(msg("textos.drops_sorteados")));
-        if (entry.drops().isEmpty()) lore.add(text(msg("textos.nenhum_drop_neste_evento")));
+        if (!entry.drops().isEmpty()) lore.add(text(msg("textos.drops_sorteados")));
         for (var drop : new TreeMap<>(entry.drops()).entrySet()) {
           var location = ResourceLocation.tryParse(drop.getKey());
           Component name =
@@ -161,18 +179,18 @@ final class RaidMenu extends ChestMenu {
                     .filter(d -> d.player.equals(owner) && d.reward.raid.equals(entry.raid()))
                     .mapToInt(d -> d.reward.count)
                     .sum();
-        lore.add(text(msg("textos.itens_pendentes_de_entrega") + pending));
-        lore.add(text(msg("textos.lista_informativa_nao_entrega_itens_ao_clicar")));
+        if (pending > 0) lore.add(text(msg("textos.itens_pendentes_de_entrega") + pending));
         container.setItem(
-            i,
+            RaidPlayerView.contentSlot(i),
             icon(
-                entry.outcome() == RaidArchive.Outcome.VICTORY ? Items.NETHER_STAR : Items.CLOCK,
+                entry.outcome() == RaidArchive.Outcome.VICTORY
+                    ? RaidMenuIcons.cobblemon("relic_coin", Items.NETHER_STAR) : Items.CLOCK,
                 entry.boss(),
                 lore));
       }
       if (entries.isEmpty())
         container.setItem(
-            4,
+            13,
             icon(
                 Items.BOOK,
                 msg("textos.seu_historico_esta_vazio"),
@@ -180,26 +198,11 @@ final class RaidMenu extends ChestMenu {
                     text(msg("textos.participe_de_uma_batalha_de_raid")),
                     text(msg("textos.o_registro_aparece_quando_o_evento_termina")))));
     }
+    RaidPlayerView.frame(getContainer());
     if (page > 0)
-      container.setItem(18, icon(Items.ARROW, msg("textos.pagina_anterior"), List.of()));
-    container.setItem(
-        19,
-        icon(
-            Items.BOOK,
-            msg("textos.suas_ultimas_raids"),
-            List.of(text(msg("textos.ate_20_eventos_por_jogador")))));
-    container.setItem(
-        20,
-        icon(
-            Items.CLOCK,
-            msg("textos.global_participacoes"),
-            List.of(text(msg("textos.uma_participacao_por_evento_mesmo_ao_sair_e_voltar")))));
-    container.setItem(
-        21,
-        icon(
-            Items.IRON_SWORD,
-            msg("textos.global_dano_acumulado"),
-            List.of(text(msg("textos.dano_efetivo_incluindo_eventos_cancelados")))));
+      container.setItem(RaidPlayerView.PREVIOUS, icon(Items.ARROW, msg("textos.pagina_anterior"), List.of()));
+    var view = global ? RaidPlayerView.ranking(metric) : RaidPlayerView.HISTORY;
+    container.setItem(RaidPlayerView.SLOT, view.selector(viewer));
     var own = state.archive.totals.get(viewer.getUUID().toString());
     var ownLore =
         new ArrayList<Component>(
@@ -207,25 +210,10 @@ final class RaidMenu extends ChestMenu {
                 ? List.of(text(msg("textos.nenhum_evento_encerrado_ainda")))
                 : totalsLore(own));
     ownLore.add(text(msg("textos.clique_para_atualizar_esta_pagina")));
-    container.setItem(22, icon(Items.PAPER, msg("textos.seus_totais"), ownLore));
-    container.setItem(
-        23,
-        icon(
-            Items.GOLD_INGOT,
-            msg("textos.global_vitorias"),
-            List.of(text(msg("textos.eventos_vencidos_em_que_voce_participou")))));
-    container.setItem(
-        24,
-        icon(
-            Items.CHEST,
-            msg("textos.sobre_os_drops"),
-            List.of(
-                text(msg("textos.entrega_automatica_no_inventario")),
-                text(msg("textos.para_tentar_pendencias_raid_recompensas")),
-                text(msg("textos.reservas_antigas_incertas_exigem_administracao")))));
-    container.setItem(25, icon(Items.BARRIER, msg("textos.fechar"), List.of()));
+    setPlayerHead(RaidPlayerView.LEFT_ACTION, icon(Items.PLAYER_HEAD, msg("textos.seus_totais"), ownLore), viewer.getUUID());
+    container.setItem(RaidPlayerView.RIGHT_ACTION, icon(RaidMenuIcons.cobblemon("eject_button", Items.BARRIER), "Voltar ao menu da raid", List.of()));
     if (page + 1 < pages)
-      container.setItem(26, icon(Items.ARROW, msg("textos.proxima_pagina"), List.of()));
+      container.setItem(RaidPlayerView.NEXT, icon(Items.ARROW, msg("textos.proxima_pagina"), List.of()));
   }
 
   private static String label(RaidArchive.Metric metric) {
@@ -262,8 +250,9 @@ final class RaidMenu extends ChestMenu {
 
   private static ItemStack icon(Item item, String name, List<Component> lore) {
     var stack = new ItemStack(item);
-    stack.set(DataComponents.CUSTOM_NAME, Component.literal(name).withStyle(ChatFormatting.GOLD));
-    stack.set(DataComponents.LORE, new ItemLore(lore));
+    stack.set(DataComponents.CUSTOM_NAME, Component.literal(name).withStyle(style -> style.withColor(ChatFormatting.GOLD).withItalic(false)));
+    stack.set(DataComponents.LORE, new ItemLore(lore.stream()
+        .<Component>map(line -> line.copy().withStyle(style -> style.withItalic(false))).toList()));
     return stack;
   }
 
@@ -290,22 +279,18 @@ final class RaidMenu extends ChestMenu {
       return;
     }
     // Ignore swaps, shift, drag, clone, drop, double click and all inventory/cursor manipulation.
+    if (type == ClickType.PICKUP && slot == RaidPlayerView.SLOT && (button == 0 || button == 1)) {
+      (global ? RaidPlayerView.ranking(metric) : RaidPlayerView.HISTORY).cycle(viewer, state, zone, available, button == 0 ? 1 : -1);
+      return;
+    }
     if (type == ClickType.PICKUP && button == 0) {
-      if (slot == 25) {
-        viewer.closeContainer();
+      if (slot == RaidPlayerView.RIGHT_ACTION) {
+        ShirokaiRaids.openOverviewMenu(viewer);
         return;
       }
-      if (slot == 18 && page > 0) navigate(global, metric, page - 1);
-      else if (slot == 26 && page + 1 < pages) navigate(global, metric, page + 1);
-      else if (slot == 19) navigate(false, metric, 0);
-      else if (slot == 20) navigate(true, RaidArchive.Metric.PARTICIPATIONS, 0);
-      else if (slot == 21) navigate(true, RaidArchive.Metric.DAMAGE, 0);
-      else if (slot == 22) navigate(global, metric, page);
-      else if (slot == 23) navigate(true, RaidArchive.Metric.VICTORIES, 0);
-      else if (slot == 24) {
-        ShirokaiRaids.openPendingMenu(viewer);
-        return;
-      }
+      if (slot == RaidPlayerView.PREVIOUS && page > 0) navigate(global, metric, page - 1);
+      else if (slot == RaidPlayerView.NEXT && page + 1 < pages) navigate(global, metric, page + 1);
+      else if (slot == RaidPlayerView.LEFT_ACTION) navigate(global, metric, page);
     }
     broadcastFullState();
   }

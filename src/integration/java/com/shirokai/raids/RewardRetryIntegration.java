@@ -145,7 +145,7 @@ public final class RewardRetryIntegration implements ModInitializer {
                               && g.choice.amount.intValueExact() == 4));
       var own = reserve(owner.getUUID(), "minecraft:apple");
       onlineGrant = own.id;
-      for (int i = 0; i < 21; i++)
+      for (int i = 0; i < RaidPlayerView.PAGE_SIZE + 3; i++)
         reserve(owner.getUUID(), "minecraft:apple").status = RaidRewardJournal.Status.UNCERTAIN;
       otherGrant = reserve(other.getUUID(), "minecraft:diamond").id;
       for (int i = 0; i < 36; i++)
@@ -174,23 +174,23 @@ public final class RewardRetryIntegration implements ModInitializer {
       var menu = (ChestMenu) owner.containerMenu;
       check(
           "New modular pending item is visible in main list even without legacy rewards",
-          menu.getContainer().getItem(0).is(Items.APPLE));
-      check("Menu explains insufficient space", lore(menu.getContainer().getItem(0), "Sem espaço"));
+          menu.getContainer().getItem(RaidPlayerView.contentSlot(0)).is(Items.APPLE));
+      check("Menu explains insufficient space", lore(menu.getContainer().getItem(RaidPlayerView.contentSlot(0)), "Sem espaço"));
       check(
           "Uncertain reward explicitly requires administration",
-          lore(menu.getContainer().getItem(1), "Conferência administrativa"));
-      check("All pending rewards are paginated", menu.getContainer().getItem(26).is(Items.ARROW));
+          lore(menu.getContainer().getItem(RaidPlayerView.contentSlot(1)), "Conferência administrativa"));
+      check("All pending rewards are paginated", menu.getContainer().getItem(RaidPlayerView.NEXT).is(Items.ARROW));
       check(
           "No false empty-paper when modular reservations exist",
-          !menu.getContainer().getItem(4).is(Items.PAPER));
-      menu.clicked(0, 0, ClickType.QUICK_MOVE, owner);
+          !menu.getContainer().getItem(13).is(Items.PAPER));
+      menu.clicked(RaidPlayerView.contentSlot(0), 0, ClickType.QUICK_MOVE, owner);
       check(
           "Pending reward icons cannot be shift-clicked into inventory",
           count(owner, Items.APPLE) == 0);
-      menu.clicked(26, 0, ClickType.PICKUP, owner);
+      menu.clicked(RaidPlayerView.NEXT, 0, ClickType.PICKUP, owner);
       check(
           "Second page displays modular reservations",
-          ((ChestMenu) owner.containerMenu).getContainer().getItem(0).is(Items.APPLE));
+          ((ChestMenu) owner.containerMenu).getContainer().getItem(RaidPlayerView.contentSlot(0)).is(Items.APPLE));
       owner.getInventory().items.set(35, ItemStack.EMPTY);
       PendingRewardMenu.open(
           owner,

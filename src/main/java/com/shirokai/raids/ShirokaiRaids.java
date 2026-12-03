@@ -832,17 +832,27 @@ public final class ShirokaiRaids implements ModInitializer {
                     Math.max(0L, (this.active.ends - System.currentTimeMillis()) / 1000L))));
   }
 
+  static void openOverviewMenu(ServerPlayer player) {
+    if (instance != null) instance.raidCommand(player.createCommandSourceStack());
+  }
+
   private int raidCommand(CommandSourceStack source) {
     if (!source.isPlayer()) {
       return this.info(source);
     }
     ServerPlayer player = source.getPlayer();
+    boolean joined = this.state.returns.containsKey(player.getUUID().toString());
     RaidOverviewMenu.open(
-        player,
-        this::overview,
-        () -> this.join(player.createCommandSourceStack()),
-        () -> this.leave(player.createCommandSourceStack()),
-        () -> this.raidCommand(player.createCommandSourceStack()));
+        player, this::overview, joined,
+        () -> {
+          if (this.state.returns.containsKey(player.getUUID().toString())) this.leave(player.createCommandSourceStack());
+          else this.join(player.createCommandSourceStack());
+        },
+        () -> this.raidCommand(player.createCommandSourceStack()),
+        () -> {
+          if (this.healthy) RaidPlayerView.openFirst(player, this.state, ZoneId.of(this.config.menuTimeZone), () -> this.healthy);
+          else player.sendSystemMessage(Component.literal("Registros da raid indisponíveis."));
+        });
     return 1;
   }
 
@@ -882,6 +892,31 @@ public final class ShirokaiRaids implements ModInitializer {
               "limite",
               this.config.maxConcurrentPlayers));
     }
+    var last = this.state.archive.history.values().stream().flatMap(List::stream)
+        .max(java.util.Comparator.comparingLong(RaidArchive.History::ended));
+    if (this.healthy && this.active != null) {
+      lines.add(this.config.automaticRaids
+          ? "Próxima raid: contagem começa após o evento atual."
+          : RaidMessages.msg("textos.aguardando_evento_manual"));
+    }
+    if (last.isPresent()) {
+      var raid = last.get();
+      var date = java.time.format.DateTimeFormatter.ofPattern("dd/MM HH:mm")
+          .withZone(ZoneId.of(this.config.menuTimeZone));
+      String result = switch (raid.outcome()) {
+        case VICTORY -> "Vitória";
+        case TIMEOUT -> "Tempo esgotado";
+        case CANCELLED -> "Cancelada";
+        case INTERRUPTED -> "Interrompida";
+      };
+      lines.add("Última raid registrada: " + raid.boss());
+      lines.add("Resultado: " + result + " · " + date.format(java.time.Instant.ofEpochMilli(raid.ended())));
+      lines.add("Duração: " + RaidTime.format(Math.max(0L, (raid.ended() - raid.started()) / 1000L)));
+    } else {
+      lines.add("Última raid: sem registro.");
+    }
+    lines.add("");
+    lines.add(RaidMessages.msg("textos.envie_seu_pokemon_e_desafie_com_r"));
     lines.add(
         RaidMessages.msg("textos.entre_para_enfrentar_o_boss_dentro_da_arena", new Object[0]));
     lines.add(

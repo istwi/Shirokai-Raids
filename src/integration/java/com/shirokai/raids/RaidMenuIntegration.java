@@ -75,9 +75,9 @@ public final class RaidMenuIntegration {
         () -> available[0]);
     require(player.containerMenu instanceof RaidMenu, "Menu vanilla não abriu");
     var menu = (RaidMenu) player.containerMenu;
-    require(name(menu, 0).equals("Boss 19"), "Histórico não começa pelo evento mais recente");
-    require(name(menu, 26).equals("Próxima página"), "Paginação do histórico ausente");
-    var lore = menu.getSlot(0).getItem().get(DataComponents.LORE).lines().toString();
+    require(name(menu, RaidPlayerView.contentSlot(0)).equals("Boss 19"), "Histórico não começa pelo evento mais recente");
+    require(menu.getSlot(RaidPlayerView.NEXT).getItem().is(Items.GRAY_STAINED_GLASS_PANE), "Histórico de 20 raids deve caber em uma página");
+    var lore = menu.getSlot(RaidPlayerView.contentSlot(0)).getItem().get(DataComponents.LORE).lines().toString();
     require(
         lore.contains("40.00%") && lore.contains("4x") && lore.contains("#1"),
         "Informações de contribuição/ranking/drops ausentes");
@@ -86,11 +86,11 @@ public final class RaidMenuIntegration {
     var cursor = menu.getCarried().copy();
     int checks = 0;
     for (ClickType type : ClickType.values())
-      for (int slot : new int[] {0, 27, -999})
+      for (int slot : new int[] {RaidPlayerView.contentSlot(0), 54, -999})
         for (int button : new int[] {0, 1, 2, 8, 40}) {
           menu.clicked(slot, button, type, player);
           require(ItemStack.matches(cursor, menu.getCarried()), "Clique alterou o cursor: " + type);
-          require(menu.getSlot(0).getItem().getCount() == 1, "Ícone removido do menu: " + type);
+          require(menu.getSlot(RaidPlayerView.contentSlot(0)).getItem().getCount() == 1, "Ícone removido do menu: " + type);
           for (int i = 0; i < before.size(); i++)
             require(
                 ItemStack.matches(before.get(i), player.getInventory().items.get(i)),
@@ -98,7 +98,7 @@ public final class RaidMenuIntegration {
           checks++;
         }
     require(
-        menu.quickMoveStack(player, 0).isEmpty() && !menu.canDragTo(menu.getSlot(0)),
+        menu.quickMoveStack(player, 0).isEmpty() && !menu.canDragTo(menu.getSlot(RaidPlayerView.contentSlot(0))),
         "Transferência direta permitida");
     require(
         initialState.equals(new com.google.gson.Gson().toJson(state)),
@@ -120,23 +120,21 @@ public final class RaidMenuIntegration {
         RaidArchive.Metric.PARTICIPATIONS,
         0,
         () -> available[0]);
-    ((RaidMenu) player.containerMenu).clicked(26, 0, ClickType.PICKUP, player);
-    require(name((RaidMenu) player.containerMenu, 0).equals("Boss 1"), "Próxima página incorreta");
-    ((RaidMenu) player.containerMenu).clicked(18, 0, ClickType.PICKUP, player);
+    ((RaidMenu) player.containerMenu).clicked(RaidPlayerView.SLOT, 0, ClickType.PICKUP, player);
     require(
-        name((RaidMenu) player.containerMenu, 0).equals("Boss 19"), "Página anterior incorreta");
-    ((RaidMenu) player.containerMenu).clicked(20, 0, ClickType.PICKUP, player);
-    require(
-        name((RaidMenu) player.containerMenu, 0).contains("MenuProbe"),
+        name((RaidMenu) player.containerMenu, RaidPlayerView.contentSlot(0)).contains("MenuProbe"),
         "Ordenação por participações incorreta");
-    ((RaidMenu) player.containerMenu).clicked(21, 0, ClickType.PICKUP, player);
+    ((RaidMenu) player.containerMenu).clicked(RaidPlayerView.SLOT, 0, ClickType.PICKUP, player);
     require(
-        name((RaidMenu) player.containerMenu, 0).contains("DamageLeader"),
+        name((RaidMenu) player.containerMenu, RaidPlayerView.contentSlot(0)).contains("DamageLeader"),
         "Ordenação por dano incorreta");
-    ((RaidMenu) player.containerMenu).clicked(23, 0, ClickType.PICKUP, player);
+    ((RaidMenu) player.containerMenu).clicked(RaidPlayerView.SLOT, 0, ClickType.PICKUP, player);
     require(
-        name((RaidMenu) player.containerMenu, 0).contains("MenuProbe"),
+        name((RaidMenu) player.containerMenu, RaidPlayerView.contentSlot(0)).contains("MenuProbe"),
         "Ordenação por vitórias incorreta");
+    ((RaidMenu) player.containerMenu).clicked(RaidPlayerView.SLOT, 1, ClickType.PICKUP, player);
+    require(name((RaidMenu) player.containerMenu, RaidPlayerView.contentSlot(0)).contains("DamageLeader"),
+        "Clique direito deve voltar ao ranking de dano");
     available[0] = false;
     require(
         !player.containerMenu.stillValid(player),

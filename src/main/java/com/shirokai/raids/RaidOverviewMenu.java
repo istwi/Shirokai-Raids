@@ -18,18 +18,19 @@ import net.minecraft.world.item.component.ItemLore;
 /** Server-only information and navigation menu; no inventory manipulation. */
 final class RaidOverviewMenu extends ChestMenu {
   private final ServerPlayer viewer;
-  private final Runnable join, leave, refresh;
+  private final Runnable participation, refresh, records;
 
   static void open(
       ServerPlayer viewer,
       Supplier<List<String>> info,
-      Runnable join,
-      Runnable leave,
-      Runnable refresh) {
+      boolean joined,
+      Runnable participation,
+      Runnable refresh,
+      Runnable records) {
     viewer.openMenu(
         new SimpleMenuProvider(
             (id, inventory, player) ->
-                new RaidOverviewMenu(id, viewer, info.get(), join, leave, refresh),
+                new RaidOverviewMenu(id, viewer, info.get(), joined, participation, refresh, records),
             Component.literal(msg("textos.raid_informacoes"))));
   }
 
@@ -37,42 +38,30 @@ final class RaidOverviewMenu extends ChestMenu {
       int id,
       ServerPlayer viewer,
       List<String> info,
-      Runnable join,
-      Runnable leave,
-      Runnable refresh) {
+      boolean joined,
+      Runnable participation,
+      Runnable refresh,
+      Runnable records) {
     super(MenuType.GENERIC_9x3, id, viewer.getInventory(), new SimpleContainer(27), 3);
     this.viewer = viewer;
-    this.join = join;
-    this.leave = leave;
+    this.participation = participation;
+    this.records = records;
     this.refresh = refresh;
-    for (int slot = 0; slot < 27; slot++)
-      icon(slot, Items.GRAY_STAINED_GLASS_PANE, " ", List.of(), ChatFormatting.GRAY);
-    icon(
-        10,
-        Items.NETHER_STAR,
-        msg("textos.entrar_na_raid"),
-        List.of(
-            msg("textos.teleporte_para_a_arena_do_boss"),
-            msg("textos.envie_seu_pokemon_e_desafie_com_r"),
-            "",
-            msg("textos.clique_para_entrar")),
-        ChatFormatting.GREEN);
+    for (int slot = 0; slot < 27; slot++) {
+      if (slot < 9 || slot >= 18 || slot == 9 || slot == 17) {
+        icon(slot, Items.GRAY_STAINED_GLASS_PANE, " ", List.of(), ChatFormatting.GRAY);
+      }
+    }
+    icon(11, RaidMenuIcons.cobblemon(joined ? "eject_button" : "poke_ball", Items.NETHER_STAR),
+        msg(joined ? "textos.sair_da_raid" : "textos.entrar_na_raid"),
+        List.of(msg(joined ? "textos.retorne_ao_local_anterior_a_entrada" : "textos.teleporte_para_a_arena_do_boss")),
+        joined ? ChatFormatting.RED : ChatFormatting.GREEN);
     var details = new java.util.ArrayList<>(info);
     details.add("");
     details.add(msg("textos.clique_para_atualizar_as_informacoes"));
-    details.add(msg("textos.fechar_o_menu_nao_sai_da_raid"));
-    icon(13, Items.NETHER_STAR, msg("textos.informacoes_da_raid"), details, ChatFormatting.GOLD);
-    icon(
-        16,
-        Items.NETHER_STAR,
-        msg("textos.sair_da_raid"),
-        List.of(
-            msg("textos.encerra_sua_batalha_atual"),
-            msg("textos.retorne_ao_local_anterior_a_entrada"),
-            msg("textos.sua_contribuicao_sera_preservada"),
-            "",
-            msg("textos.clique_para_sair")),
-        ChatFormatting.RED);
+    icon(13, RaidMenuIcons.cobblemon("pokedex_white", Items.NETHER_STAR), msg("textos.informacoes_da_raid"), details, ChatFormatting.GOLD);
+    icon(15, RaidMenuIcons.cobblemon("relic_coin", Items.BOOK), "Registros da raid",
+        List.of("Histórico, rankings e recompensas pendentes."), ChatFormatting.AQUA);
   }
 
   private void icon(int slot, Item item, String name, List<String> lore, ChatFormatting color) {
@@ -119,10 +108,10 @@ final class RaidOverviewMenu extends ChestMenu {
       return;
     }
     if (type == ClickType.PICKUP && button == 0) {
-      if (slot == 10 || slot == 16 || slot == 13) {
+      if (slot == 11 || slot == 15 || slot == 13) {
         viewer.closeContainer();
-        if (slot == 10) join.run();
-        else if (slot == 16) leave.run();
+        if (slot == 11) participation.run();
+        else if (slot == 15) records.run();
         else refresh.run();
         return;
       }
