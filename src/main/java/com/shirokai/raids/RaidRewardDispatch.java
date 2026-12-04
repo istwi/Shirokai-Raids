@@ -168,13 +168,6 @@ final class RaidRewardDispatch {
         grant -> {
           ServerPlayer player = server.getPlayerList().getPlayer(UUID.fromString(grant.player));
           if (player != null) {
-            player.sendSystemMessage(
-                RaidMessages.chat(
-                    "Recibo confirmado: pendência resolvida sem reenviar "
-                        + ShirokaiRaids.rewardName(
-                            grant.choice.reward.type, grant.choice.reward.reference)
-                        + " x"
-                        + String.valueOf(grant.choice.amount)));
             AbstractContainerMenu patt0$temp = player.containerMenu;
             if (patt0$temp instanceof PendingRewardMenu) {
               PendingRewardMenu menu = (PendingRewardMenu) patt0$temp;

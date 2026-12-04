@@ -230,10 +230,12 @@ public final class ExitRewardsIntegration implements ModInitializer {
           check(!captures.active(player.getUUID()), "defeated capture session closes immediately");
         }
         case 3 -> captures.close(player, RaidCapture.Outcome.NO_BALLS);
-        case 4, 7 ->
-            server
-                .getCommands()
-                .performPrefixedCommand(player.createCommandSourceStack(), "raid sair");
+        case 4, 7 -> {
+          server.getCommands().performPrefixedCommand(player.createCommandSourceStack(), "raid");
+          check(player.containerMenu instanceof RaidOverviewMenu, "/raid opens the overview");
+          player.containerMenu.clicked(RaidOverviewMenu.PARTICIPATION, 0,
+              net.minecraft.world.inventory.ClickType.PICKUP, player);
+        }
         case 5 -> {
           var battle =
               com.cobblemon.mod.common.battles.BattleRegistry.getBattleByParticipatingPlayer(

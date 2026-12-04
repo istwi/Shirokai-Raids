@@ -205,7 +205,7 @@ public final class SessionInventoryIntegration implements ModInitializer {
     RaidSessionInventory.flush(p);
     check(count(p, Items.DIAMOND) == 3, "Overflow replay is idempotent");
 
-    // Test the actual /raid entrar and /raid sair command paths, not just the storage helper.
+    // Exercise the player-facing menu with every main inventory slot occupied.
     var f = ShirokaiRaids.class.getDeclaredField("instance");
     f.setAccessible(true);
     var mod = (ShirokaiRaids) f.get(null);
@@ -230,19 +230,31 @@ public final class SessionInventoryIntegration implements ModInitializer {
     RaidReturnFallback.invoke(mod, "begin", new Class<?>[] {String.class}, "rayquaza");
     p.getInventory().clearContent();
     originals(p);
+    for (int slot = 0; slot < 36; slot++) {
+      if (p.getInventory().getItem(slot).isEmpty()) {
+        p.getInventory().setItem(slot, new ItemStack(Items.STONE, 64));
+      }
+    }
+    ListTag fullInventory = contents(p);
     p.setPos(100.5, 200, 100.5);
     p.setYRot(73);
     p.setXRot(12);
-    server.getCommands().performPrefixedCommand(p.createCommandSourceStack(), "raid entrar");
+    server.getCommands().performPrefixedCommand(p.createCommandSourceStack(), "raid");
+    check(p.containerMenu instanceof RaidOverviewMenu, "/raid opens the overview");
+    p.containerMenu.clicked(RaidOverviewMenu.PARTICIPATION, 0,
+        net.minecraft.world.inventory.ClickType.PICKUP, p);
     check(
         ShirokaiRaids.participating(p) && RaidSessionInventory.active(p) && contents(p).isEmpty(),
         "Actual command admits occupied inventory into arena with all slots empty");
     check(p.getX() == 6.5 && p.getZ() == .5, "Actual admission reaches configured arena entry");
-    server.getCommands().performPrefixedCommand(p.createCommandSourceStack(), "raid sair");
+    server.getCommands().performPrefixedCommand(p.createCommandSourceStack(), "raid");
+    check(p.containerMenu instanceof RaidOverviewMenu, "/raid opens the overview");
+    p.containerMenu.clicked(RaidOverviewMenu.PARTICIPATION, 0,
+        net.minecraft.world.inventory.ClickType.PICKUP, p);
     check(
         !ShirokaiRaids.participating(p) && p.getX() == 100.5 && p.getZ() == 100.5,
         "Actual exit returns to saved pre-entry location");
-    check(contents(p).equals(expected), "Actual exit restores all original slots and components");
+    check(contents(p).equals(fullInventory), "Actual exit restores all original slots and components");
     RaidSessionInventory.flush(p);
     RaidReturnFallback.invoke(
         mod, "finish", new Class<?>[] {boolean.class, String.class}, false, "");

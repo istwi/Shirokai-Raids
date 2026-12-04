@@ -630,21 +630,6 @@ public final class ShirokaiRaids implements ModInitializer {
       this.modularRewards.register("item", new ItemRaidRewards(server));
       RaidRewardDispatch.configure(this.modularRewards, server);
       this.modularRewards.recover();
-      this.modularRewards.onDelivered(
-          g -> {
-            ServerPlayer player = server.getPlayerList().getPlayer(UUID.fromString(g.player));
-            if (player != null) {
-              RaidCapture.tell(
-                  player,
-                  "recompensas.modular_entregue",
-                  "quantidade",
-                  g.choice.amount.toPlainString(),
-                  "premio",
-                  ShirokaiRaids.rewardName(g.choice.reward.type, g.choice.reward.reference),
-                  "categoria",
-                  g.scope.equals("special") ? "TOP 3" : "Geral");
-            }
-          });
       this.rewardQueue.clear();
     } catch (Exception e) {
       this.healthy = false;
@@ -2556,12 +2541,7 @@ public final class ShirokaiRaids implements ModInitializer {
       return 0;
     }
     try {
-      int delivered = this.rewardDelivery.deliver(new PlayerRewardTarget(this.server, player), 4);
-      if (delivered > 0) {
-        player.sendSystemMessage(
-            RaidMessages.chat(RaidMessages.msg("recompensas.entregues", "quantidade", delivered)));
-      }
-      return delivered;
+      return this.rewardDelivery.deliver(new PlayerRewardTarget(this.server, player), 4);
     } catch (Exception error) {
       this.healthy = false;
       LOG.error(

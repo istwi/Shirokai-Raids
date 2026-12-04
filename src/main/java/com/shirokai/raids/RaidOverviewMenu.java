@@ -17,7 +17,8 @@ import net.minecraft.world.item.component.ItemLore;
 
 /** Server-only information and navigation menu; no inventory manipulation. */
 final class RaidOverviewMenu extends ChestMenu {
-  private static final int PARTICIPATION = 11, INFO = 13, RECORDS = 15;
+  static final int PARTICIPATION = 11;
+  private static final int INFO = 13, RECORDS = 15;
   enum ArenaStatus { JOINED, OPEN, WAITING, UNAVAILABLE }
 
   private final ServerPlayer viewer;
@@ -112,7 +113,8 @@ final class RaidOverviewMenu extends ChestMenu {
       lore.add(Component.empty());
       lore.add(line("➜ Clique para sair", ChatFormatting.LIGHT_PURPLE));
     } else if (status == ArenaStatus.OPEN) {
-      lore.add(line("Entre na arena para enfrentar o boss.", ChatFormatting.YELLOW));
+      lore.add(line("Seus itens ficam guardados durante a raid.", ChatFormatting.YELLOW));
+      lore.add(line("Ao sair, eles voltam ao seu inventário.", ChatFormatting.YELLOW));
       lore.add(Component.empty());
       lore.add(line("➜ Clique para entrar", ChatFormatting.GOLD));
     } else if (status == ArenaStatus.WAITING) {
