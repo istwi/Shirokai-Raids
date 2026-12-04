@@ -1,7 +1,5 @@
 package com.shirokai.raids;
 
-import static com.shirokai.raids.RaidMessages.msg;
-
 import java.util.List;
 import java.util.function.BiConsumer;
 import java.util.function.Supplier;
@@ -59,16 +57,17 @@ final class RaidOverviewMenu extends ChestMenu {
     this.refresh = refresh;
     for (int slot = 0; slot < 27; slot++) {
       if (slot == PARTICIPATION || slot == INFO || slot == RECORDS) continue;
-      boolean border = slot < 9 || slot >= 18 || slot == 9 || slot == 17;
-      icon(slot, border ? Items.GRAY_STAINED_GLASS_PANE : Items.BARRIER,
+      icon(slot, Items.GRAY_STAINED_GLASS_PANE,
           " ", List.of(), ChatFormatting.GRAY);
     }
     icon(PARTICIPATION,
         joined
             ? RaidMenuIcons.cobblemon("malicious_armor", Items.NETHERITE_CHESTPLATE)
             : RaidMenuIcons.cobblemon("auspicious_armor", Items.GOLDEN_CHESTPLATE),
-        msg(joined ? "textos.sair_da_raid" : "textos.entrar_na_raid"),
-        List.of(joined ? "Clique para voltar ao local de entrada." : "Clique para ir à arena."),
+        joined ? "Sair da arena" : "Entrar na arena",
+        joined
+            ? List.of("Você está na arena.", "", "Clique para voltar ao local de onde veio.")
+            : List.of("Enfrente o boss da raid.", "", "Clique para entrar."),
         joined ? ChatFormatting.RED : ChatFormatting.GREEN);
     var details = new java.util.ArrayList<>(info);
     details.add("");
