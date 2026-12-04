@@ -18,9 +18,8 @@ import net.minecraft.world.item.component.ItemLore;
 
 /** Server-only information and navigation menu; no inventory manipulation. */
 final class RaidOverviewMenu extends ChestMenu {
-  private static final int JOIN = 10, LEAVE = 11, INFO = 13, RECORDS = 15;
+  private static final int PARTICIPATION = 11, INFO = 13, RECORDS = 15;
   private final ServerPlayer viewer;
-  private final boolean joined;
   private final RaidEventState.Vote vote;
   private final BiConsumer<RaidEventState.Vote, Integer> castVote;
   private final Runnable participation, refresh, records;
@@ -53,25 +52,24 @@ final class RaidOverviewMenu extends ChestMenu {
       Runnable records) {
     super(MenuType.GENERIC_9x3, id, viewer.getInventory(), new SimpleContainer(27), 3);
     this.viewer = viewer;
-    this.joined = joined;
     this.vote = vote;
     this.castVote = castVote;
     this.participation = participation;
     this.records = records;
     this.refresh = refresh;
     for (int slot = 0; slot < 27; slot++) {
-      if (slot < 9 || slot >= 18 || slot == 9 || slot == 17) {
-        icon(slot, Items.GRAY_STAINED_GLASS_PANE, " ", List.of(), ChatFormatting.GRAY);
-      }
+      if (slot == PARTICIPATION || slot == INFO || slot == RECORDS) continue;
+      boolean border = slot < 9 || slot >= 18 || slot == 9 || slot == 17;
+      icon(slot, border ? Items.GRAY_STAINED_GLASS_PANE : Items.BARRIER,
+          " ", List.of(), ChatFormatting.GRAY);
     }
-    icon(JOIN, RaidMenuIcons.cobblemon("auspicious_armor", Items.GOLDEN_CHESTPLATE),
-        msg("textos.entrar_na_raid"),
-        List.of(joined ? "Você já está na arena." : "Clique para ir à arena."),
-        joined ? ChatFormatting.GRAY : ChatFormatting.GREEN);
-    icon(LEAVE, RaidMenuIcons.cobblemon("malicious_armor", Items.NETHERITE_CHESTPLATE),
-        msg("textos.sair_da_raid"),
-        List.of(joined ? "Clique para voltar ao local de entrada." : "Você está fora da arena."),
-        joined ? ChatFormatting.RED : ChatFormatting.GRAY);
+    icon(PARTICIPATION,
+        joined
+            ? RaidMenuIcons.cobblemon("malicious_armor", Items.NETHERITE_CHESTPLATE)
+            : RaidMenuIcons.cobblemon("auspicious_armor", Items.GOLDEN_CHESTPLATE),
+        msg(joined ? "textos.sair_da_raid" : "textos.entrar_na_raid"),
+        List.of(joined ? "Clique para voltar ao local de entrada." : "Clique para ir à arena."),
+        joined ? ChatFormatting.RED : ChatFormatting.GREEN);
     var details = new java.util.ArrayList<>(info);
     details.add("");
     details.add("Clique para atualizar.");
@@ -139,7 +137,7 @@ final class RaidOverviewMenu extends ChestMenu {
         castVote.accept(vote, option);
         return;
       }
-      boolean canParticipate = slot == (joined ? LEAVE : JOIN);
+      boolean canParticipate = slot == PARTICIPATION;
       if (canParticipate || slot == RECORDS || slot == INFO) {
         viewer.closeContainer();
         if (canParticipate) participation.run();
