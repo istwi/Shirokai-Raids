@@ -797,9 +797,8 @@ public final class ShirokaiRaids implements ModInitializer {
       return this.info(source);
     }
     ServerPlayer player = source.getPlayer();
-    boolean joined = this.state.returns.containsKey(player.getUUID().toString());
     RaidOverviewMenu.open(
-        player, this::overview, joined,
+        player, this::overview, () -> this.arenaStatus(player),
         this.healthy ? this.state.events.vote : null,
         (vote, index) -> {
           if (this.state.events.vote == vote) {
@@ -817,6 +816,22 @@ public final class ShirokaiRaids implements ModInitializer {
           else player.sendSystemMessage(Component.literal("Registros da raid indisponíveis."));
         });
     return 1;
+  }
+
+  private RaidOverviewMenu.ArenaStatus arenaStatus(ServerPlayer player) {
+    if (this.state.returns.containsKey(player.getUUID().toString())) {
+      return RaidOverviewMenu.ArenaStatus.JOINED;
+    }
+    if (!this.healthy) return RaidOverviewMenu.ArenaStatus.UNAVAILABLE;
+    Active raid = this.active;
+    if (raid == null) return RaidOverviewMenu.ArenaStatus.WAITING;
+    if (raid.boss.isRemoved()
+        || !raid.boss.isAlive()
+        || this.server.getLevel(raid.world.dimension()) != raid.world
+        || !RaidPermissions.check(player.createCommandSourceStack(), "shirokai.raids.join", true)) {
+      return RaidOverviewMenu.ArenaStatus.UNAVAILABLE;
+    }
+    return RaidOverviewMenu.ArenaStatus.OPEN;
   }
 
   private List<String> overview() {
