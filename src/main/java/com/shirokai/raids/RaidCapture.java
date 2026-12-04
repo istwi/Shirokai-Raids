@@ -141,6 +141,10 @@ public final class RaidCapture {
                       && stack.getItem() instanceof PokeBallItem;
           if (RaidCapture.isBall(stack) || captureBallRequest) {
             ShirokaiRaids.throwCaptureBall(p, hand);
+            // Send the authoritative count even when vanilla's server-side stack did not change.
+            int slot = hand == InteractionHand.MAIN_HAND ? p.getInventory().selected : 40;
+            p.connection.send(new net.minecraft.network.protocol.game.ClientboundContainerSetSlotPacket(
+                -2, 0, slot, p.getInventory().getItem(slot).copy()));
           }
           return InteractionResultHolder.fail(p.getItemInHand(hand));
         });
