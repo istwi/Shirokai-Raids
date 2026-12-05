@@ -13,6 +13,8 @@ import net.minecraft.nbt.*;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.*;
 import net.minecraft.server.players.PlayerList;
+import net.minecraft.world.entity.RelativeMovement;
+import net.minecraft.world.inventory.ClickType;
 import net.minecraft.world.item.*;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.Vec3;
@@ -28,6 +30,9 @@ public final class ReturnSpawnIntegration implements ModInitializer {
 
   static final class Probe extends ServerPlayer {
     final List<String> messages = new ArrayList<>();
+    final List<Vec3> destinations = new ArrayList<>();
+    Vec3 rejectedDestination;
+    boolean mismatchSavedPosition;
 
     Probe(MinecraftServer s) {
       super(
@@ -41,6 +46,27 @@ public final class ReturnSpawnIntegration implements ModInitializer {
     public void sendSystemMessage(net.minecraft.network.chat.Component c) {
       messages.add(c.getString());
       super.sendSystemMessage(c);
+    }
+
+    @Override
+    public boolean teleportTo(
+        ServerLevel world, double x, double y, double z, Set<RelativeMovement> flags,
+        float yaw, float pitch) {
+      Vec3 point = new Vec3(x, y, z);
+      destinations.add(point);
+      return !point.equals(rejectedDestination) && super.teleportTo(world, x, y, z, flags, yaw, pitch);
+    }
+
+    @Override
+    public void addAdditionalSaveData(CompoundTag tag) {
+      super.addAdditionalSaveData(tag);
+      if (mismatchSavedPosition) {
+        ListTag position = new ListTag();
+        position.add(DoubleTag.valueOf(getX() + 1));
+        position.add(DoubleTag.valueOf(getY()));
+        position.add(DoubleTag.valueOf(getZ()));
+        tag.put("Pos", position);
+      }
     }
   }
 
@@ -65,9 +91,9 @@ public final class ReturnSpawnIntegration implements ModInitializer {
   }
 
   void resetRetry() throws Exception {
-    var map = (Map<?, ?>) RaidReturnFallback.field(mod, "returnAttempts");
+    var map = (Map<?, ?>) RaidIntegrationAccess.field(mod, "returnAttempts");
     var attempt = map.get(player.getUUID());
-    if (attempt != null) RaidReturnFallback.field(attempt, "next", 0L);
+    if (attempt != null) RaidIntegrationAccess.field(attempt, "next", 0L);
   }
 
   void origin(String dim, double x, double y, double z) throws Exception {
@@ -80,7 +106,11 @@ public final class ReturnSpawnIntegration implements ModInitializer {
 
   void leave(MinecraftServer s) throws Exception {
     s.getCommands()
-        .performPrefixedCommand(player.createCommandSourceStack().withPermission(4), "raid sair");
+        .performPrefixedCommand(player.createCommandSourceStack().withPermission(4), "raid");
+    if (!(player.containerMenu instanceof RaidOverviewMenu menu)) {
+      throw new AssertionError("The /raid menu did not open");
+    }
+    menu.clicked(RaidOverviewMenu.PARTICIPATION, 0, ClickType.PICKUP, player);
   }
 
   void returned(double x, double y, double z) throws Exception {
@@ -108,6 +138,21 @@ public final class ReturnSpawnIntegration implements ModInitializer {
             .setBlock(new BlockPos(x + dx, 199, z + dz), Blocks.STONE.defaultBlockState(), 3);
   }
 
+  void verifyRefusedAlternative(MinecraftServer s) throws Exception {
+    origin("missing:world", 10, 200, 10);
+    player.rejectedDestination = new Vec3(1000.5, 200, 1000.5);
+    player.destinations.clear();
+    leave(s);
+    Vec3 alternate = player.position();
+    require(
+        player.destinations.size() >= 2
+            && alternate.distanceToSqr(player.rejectedDestination) > 0
+            && alternate.distanceToSqr(player.rejectedDestination) < 33,
+        "Return continued after the first alternative was refused");
+    returned(alternate.x, alternate.y, alternate.z);
+    player.rejectedDestination = null;
+  }
+
   void run(MinecraftServer s) throws Exception {
     essentials = FabricLoader.getInstance().isModLoaded("shirokai_essentials");
     config =
@@ -116,7 +161,7 @@ public final class ReturnSpawnIntegration implements ModInitializer {
     var f = ShirokaiRaids.class.getDeclaredField("instance");
     f.setAccessible(true);
     mod = f.get(null);
-    state = (RaidState) RaidReturnFallback.field(mod, "state");
+    state = (RaidState) RaidIntegrationAccess.field(mod, "state");
     player = new Probe(s);
     player.connection =
         FakePlayer.get(s.overworld(), new GameProfile(UUID.randomUUID(), "ConnectionProbe"))
@@ -144,7 +189,11 @@ public final class ReturnSpawnIntegration implements ModInitializer {
       s.getCommands()
           .performPrefixedCommand(player.createCommandSourceStack().withPermission(4), "setspawn");
     }
-    var target = RaidReturnFallback.target(player);
+    if (Boolean.getBoolean("shirokai.integration.returnRepro")) {
+      verifyRefusedAlternative(s);
+      return;
+    }
+    var target = RaidReturnFallback.spawns(player).getFirst();
     require(
         target.dimension.equals("minecraft:overworld")
             && target.x == 1000.5
@@ -155,7 +204,7 @@ public final class ReturnSpawnIntegration implements ModInitializer {
     leave(s);
     returned(100.5, 200, 100.5);
     require(
-        player.messages.stream().noneMatch(m -> m.contains("levado ao spawn")),
+        player.messages.stream().noneMatch(m -> m.contains("local anterior estava indisponível")),
         "Valid origin still preferred");
     for (var invalid :
         List.of(
@@ -172,10 +221,12 @@ public final class ReturnSpawnIntegration implements ModInitializer {
     s.overworld().setBlock(new BlockPos(100, 200, 100), Blocks.STONE.defaultBlockState(), 3);
     origin("minecraft:overworld", 100.5, 200, 100.5);
     leave(s);
-    returned(1000.5, 200, 1000.5);
+    require(player.position().distanceToSqr(new Vec3(100.5, 200, 100.5)) <= 2,
+        "Obstructed origin returns to nearby safe ground");
+    returned(player.getX(), player.getY(), player.getZ());
     s.overworld().setBlock(new BlockPos(100, 200, 100), Blocks.AIR.defaultBlockState(), 3);
     require(
-        player.messages.stream().anyMatch(m -> m.contains("levado ao spawn")),
+        player.messages.stream().anyMatch(m -> m.contains("local anterior estava indisponível")),
         "Fallback explained in chat");
     JsonFiles.write(
         config, new RaidState.ReturnPosition("minecraft:overworld", 100.5, 202, 100.5, 0, 0));
@@ -184,6 +235,17 @@ public final class ReturnSpawnIntegration implements ModInitializer {
     returned(100.5, 200, 100.5);
     JsonFiles.write(
         config, new RaidState.ReturnPosition("minecraft:overworld", 500.5, 250, 500.5, 0, 0));
+    origin("missing:world", 10, 200, 10);
+    leave(s);
+    returned(1000.5, 200, 1000.5);
+
+    var vanillaSpawn = s.overworld().getSharedSpawnPos();
+    s.overworld().setDefaultSpawnPos(new BlockPos(2500, 250, 2500), 0);
+    if (essentials) {
+      player.setPos(2500.5, 250, 2500.5);
+      s.getCommands()
+          .performPrefixedCommand(player.createCommandSourceStack().withPermission(4), "setspawn");
+    }
     origin("missing:world", 10, 200, 10);
     var saved = state.returns.get(player.getUUID().toString());
     leave(s);
@@ -197,17 +259,17 @@ public final class ReturnSpawnIntegration implements ModInitializer {
         player.messages.stream()
             .anyMatch(m -> m.contains("Retorno pendente: dimensão de origem indisponível")),
         "Manual exit shows actual pending reason");
-    require(
-        !RaidReturnFallback.trySpawn(mod, player, "aguardando autenticação"),
-        "No fallback bypass for authentication");
-    require(
-        state.returns.get(player.getUUID().toString()) == saved,
-        "Auth rejection leaves data intact");
+    s.overworld().setDefaultSpawnPos(vanillaSpawn, 0);
+    if (essentials) {
+      player.setPos(1000.5, 200, 1000.5);
+      s.getCommands()
+          .performPrefixedCommand(player.createCommandSourceStack().withPermission(4), "setspawn");
+    }
     Files.deleteIfExists(config);
     resetRetry();
     // A real filesystem failure must not erase the pending origin or unlock commands.
-    RaidReturnFallback.invoke(mod, "save", new Class<?>[0]);
-    Path statePath = (Path) RaidReturnFallback.field(mod, "statePath"),
+    RaidIntegrationAccess.invoke(mod, "save", new Class<?>[0]);
+    Path statePath = (Path) RaidIntegrationAccess.field(mod, "statePath"),
         backup = statePath.resolveSibling("state-test-backup.json");
     Files.move(statePath, backup, StandardCopyOption.REPLACE_EXISTING);
     Files.createDirectory(statePath);
@@ -231,7 +293,7 @@ public final class ReturnSpawnIntegration implements ModInitializer {
       Files.deleteIfExists(statePath.resolve("block"));
       Files.delete(statePath);
       Files.move(backup, statePath, StandardCopyOption.REPLACE_EXISTING);
-      RaidReturnFallback.field(mod, "healthy", true);
+      RaidIntegrationAccess.field(mod, "healthy", true);
     }
     resetRetry();
     leave(s);
@@ -244,6 +306,79 @@ public final class ReturnSpawnIntegration implements ModInitializer {
         nbt.getList("Pos", 6).getDouble(0) == 1000.5
             && nbt.getString("Dimension").equals("minecraft:overworld"),
         "Confirmed destination persisted in playerdata");
+
+    // The first physically safe position can still be refused by a teleport hook.
+    verifyRefusedAlternative(s);
+
+    // A mismatch in the persisted position must be retried without teleporting twice.
+    origin("minecraft:overworld", 100.5, 200, 100.5);
+    player.destinations.clear();
+    player.mismatchSavedPosition = true;
+    leave(s);
+    require(state.returns.containsKey(player.getUUID().toString()), "Unconfirmed disk write keeps return");
+    require(player.position().equals(new Vec3(100.5, 200, 100.5)), "Teleport succeeded before save failed");
+    player.mismatchSavedPosition = false;
+    resetRetry();
+    leave(s);
+    returned(100.5, 200, 100.5);
+    require(player.destinations.size() == 1, "Retry saved the confirmed destination without another teleport");
+
+    // Older releases could leave both the legacy backup and the restored inventory in playerdata.
+    origin("minecraft:overworld", 100.5, 200, 100.5);
+    RaidInventoryAccess inventoryAccess = (RaidInventoryAccess) (Object) player;
+    CompoundTag legacy = new CompoundTag();
+    legacy.putInt("Version", 1);
+    legacy.putInt("Selected", player.getInventory().selected);
+    legacy.put("Items", player.getInventory().save(new ListTag()));
+    inventoryAccess.shirokaiInventory(legacy);
+    leave(s);
+    returned(100.5, 200, 100.5);
+    require(!RaidLegacyInventory.pending(player), "Existing restored items settle legacy backup");
+    require(
+        !NbtIo.readCompressed(path, NbtAccounter.unlimitedHeap()).contains(RaidLegacyInventory.KEY),
+        "Settled legacy backup removed on disk");
+
+    origin("minecraft:overworld", 100.5, 200, 100.5);
+    inventoryAccess.shirokaiInventory(legacy.copy());
+    player.getInventory().setItem(1, new ItemStack(Items.EMERALD));
+    leave(s);
+    require(RaidLegacyInventory.pending(player)
+            && player.getInventory().getItem(1).is(Items.EMERALD)
+            && state.returns.containsKey(player.getUUID().toString()),
+        "Different live items and the legacy backup are both retained");
+    player.getInventory().setItem(1, ItemStack.EMPTY);
+    resetRetry();
+    leave(s);
+    returned(100.5, 200, 100.5);
+
+    s.overworld().setBlock(new BlockPos(100, 199, 100), Blocks.AIR.defaultBlockState(), 3);
+    s.overworld().setBlock(new BlockPos(100, 200, 100),
+        Blocks.STONE_SLAB.defaultBlockState(), 3);
+    origin("minecraft:overworld", 100.5, 200.5, 100.5);
+    leave(s);
+    returned(100.5, 200.5, 100.5);
+
+    var raidConfig = (RaidConfig) RaidIntegrationAccess.field(mod, "config");
+    raidConfig.spawnConfigured = true;
+    raidConfig.x = .5;
+    raidConfig.y = 200;
+    raidConfig.z = .5;
+    raidConfig.arenaRadius = 24;
+    origin("missing:world", 10, 200, 10);
+    player.setPos(100.5, 200.5, 100.5);
+    RaidSessionInventory.store(player);
+    player.destinations.clear();
+    leave(s);
+    returned(100.5, 200.5, 100.5);
+    require(player.destinations.isEmpty(), "A player already outside finished in place");
+    require(RaidSessionInventory.data(player) == null, "Recovered player can join another raid");
+
+    origin("missing:world", 10, 200, 10);
+    player.destinations.clear();
+    RaidSessionInventory.store(player);
+    leave(s);
+    returned(1000.5, 200, 1000.5);
+    require(player.destinations.size() == 1, "A player still in the arena was taken to the spawn");
   }
 
   void finish(MinecraftServer s, boolean passed, String message) {

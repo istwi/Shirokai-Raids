@@ -19,7 +19,7 @@ import net.minecraft.world.item.component.ItemLore;
 final class RaidOverviewMenu extends ChestMenu {
   static final int PARTICIPATION = 11;
   private static final int INFO = 13, RECORDS = 15;
-  enum ArenaStatus { JOINED, OPEN, WAITING, UNAVAILABLE }
+  enum ArenaStatus { JOINED, RECOVERING, OPEN, WAITING, UNAVAILABLE }
 
   private final ServerPlayer viewer;
   private final Supplier<ArenaStatus> arenaStatus;
@@ -98,20 +98,25 @@ final class RaidOverviewMenu extends ChestMenu {
     ArenaStatus status = arenaStatus.get();
     if (status == displayedStatus) return;
     displayedStatus = status;
-    boolean joined = status == ArenaStatus.JOINED;
-    ChatFormatting accent = joined ? ChatFormatting.DARK_PURPLE : ChatFormatting.GOLD;
+    boolean leaving = status == ArenaStatus.JOINED || status == ArenaStatus.RECOVERING;
+    ChatFormatting accent = leaving ? ChatFormatting.DARK_PURPLE : ChatFormatting.GOLD;
     List<Component> lore = new ArrayList<>();
     lore.add(switch (status) {
       case JOINED -> line("Você está na arena", ChatFormatting.LIGHT_PURPLE);
+      case RECOVERING -> line("Retorno pendente", ChatFormatting.YELLOW);
       case OPEN -> line("Entrada liberada", ChatFormatting.GREEN);
       case WAITING -> line("Raid ainda não iniciada", ChatFormatting.RED);
       case UNAVAILABLE -> line("Entrada indisponível", ChatFormatting.RED);
     });
     lore.add(Component.empty());
-    if (joined) {
+    if (status == ArenaStatus.JOINED) {
       lore.add(line("Retorne ao local de onde você veio.", ChatFormatting.LIGHT_PURPLE));
       lore.add(Component.empty());
       lore.add(line("➜ Clique para sair", ChatFormatting.LIGHT_PURPLE));
+    } else if (status == ArenaStatus.RECOVERING) {
+      lore.add(line("A entrada será liberada após a recuperação.", ChatFormatting.YELLOW));
+      lore.add(Component.empty());
+      lore.add(line("➜ Clique para verificar o retorno", ChatFormatting.LIGHT_PURPLE));
     } else if (status == ArenaStatus.OPEN) {
       lore.add(line("Seus itens ficam guardados durante a raid.", ChatFormatting.YELLOW));
       lore.add(line("Ao sair, eles voltam ao seu inventário.", ChatFormatting.YELLOW));
@@ -121,10 +126,11 @@ final class RaidOverviewMenu extends ChestMenu {
       lore.add(line("A entrada abre quando a raid começar.", ChatFormatting.YELLOW));
     }
     icon(PARTICIPATION,
-        joined
+        leaving
             ? RaidMenuIcons.cobblemon("malicious_armor", Items.NETHERITE_CHESTPLATE)
             : RaidMenuIcons.cobblemon("auspicious_armor", Items.GOLDEN_CHESTPLATE),
-        joined ? "✦ Sair da arena" : "✦ Entrar na arena", accent, lore);
+        status == ArenaStatus.RECOVERING ? "✦ Recuperar retorno"
+            : leaving ? "✦ Sair da arena" : "✦ Entrar na arena", accent, lore);
   }
 
   private static Component line(String text, ChatFormatting color) {
@@ -181,7 +187,9 @@ final class RaidOverviewMenu extends ChestMenu {
         return;
       }
       boolean canParticipate = slot == PARTICIPATION
-          && (displayedStatus == ArenaStatus.OPEN || displayedStatus == ArenaStatus.JOINED);
+          && (displayedStatus == ArenaStatus.OPEN
+              || displayedStatus == ArenaStatus.JOINED
+              || displayedStatus == ArenaStatus.RECOVERING);
       if (canParticipate || slot == RECORDS || slot == INFO) {
         viewer.closeContainer();
         if (canParticipate) participation.run();

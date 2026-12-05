@@ -209,7 +209,7 @@ public final class SessionInventoryIntegration implements ModInitializer {
     var f = ShirokaiRaids.class.getDeclaredField("instance");
     f.setAccessible(true);
     var mod = (ShirokaiRaids) f.get(null);
-    var config = (RaidConfig) RaidReturnFallback.field(mod, "config");
+    var config = (RaidConfig) RaidIntegrationAccess.field(mod, "config");
     config.spawnConfigured = true;
     config.x = .5;
     config.y = 200;
@@ -227,7 +227,7 @@ public final class SessionInventoryIntegration implements ModInitializer {
               .overworld()
               .setBlock(
                   new BlockPos(center + x, 199, center + z), Blocks.STONE.defaultBlockState(), 3);
-    RaidReturnFallback.invoke(mod, "begin", new Class<?>[] {String.class}, "rayquaza");
+    RaidIntegrationAccess.invoke(mod, "begin", new Class<?>[] {String.class}, "rayquaza");
     p.getInventory().clearContent();
     originals(p);
     for (int slot = 0; slot < 36; slot++) {
@@ -256,7 +256,7 @@ public final class SessionInventoryIntegration implements ModInitializer {
         "Actual exit returns to saved pre-entry location");
     check(contents(p).equals(fullInventory), "Actual exit restores all original slots and components");
     RaidSessionInventory.flush(p);
-    RaidReturnFallback.invoke(
+    RaidIntegrationAccess.invoke(
         mod, "finish", new Class<?>[] {boolean.class, String.class}, false, "");
 
     // Leave an ACTIVE snapshot on disk for the next server process.

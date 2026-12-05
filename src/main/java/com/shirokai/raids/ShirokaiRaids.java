@@ -805,7 +805,9 @@ public final class ShirokaiRaids implements ModInitializer {
 
   private RaidOverviewMenu.ArenaStatus arenaStatus(ServerPlayer player) {
     if (this.state.returns.containsKey(player.getUUID().toString())) {
-      return RaidOverviewMenu.ArenaStatus.JOINED;
+      return this.returnDue(player)
+          ? RaidOverviewMenu.ArenaStatus.RECOVERING
+          : RaidOverviewMenu.ArenaStatus.JOINED;
     }
     if (!this.healthy) return RaidOverviewMenu.ArenaStatus.UNAVAILABLE;
     Active raid = this.active;
@@ -903,6 +905,9 @@ public final class ShirokaiRaids implements ModInitializer {
       return 0;
     }
     ServerPlayer player = source.getPlayer();
+    if (!RaidAuthentication.ready(player)) {
+      return this.reply(source, "Faça login antes de entrar na raid.");
+    }
     if (!player.isAlive()
         || player.isSpectator()
         || player.isPassenger()
@@ -1000,7 +1005,11 @@ public final class ShirokaiRaids implements ModInitializer {
           source, "Não há capacidade para novas recompensas nesta raid. Avise a administração.");
     }
     try {
+      RaidLegacyInventory.recover(player);
       RaidInventory.requireEmpty(player);
+    } catch (IOException error) {
+      LOG.warn("Recuperação do inventário legado pendente para {}", player.getUUID(), error);
+      return this.reply(source, error.getMessage());
     } catch (IllegalStateException error) {
       return this.reply(source, error.getMessage());
     }
@@ -1104,7 +1113,16 @@ public final class ShirokaiRaids implements ModInitializer {
       return false;
     }
     BlockPos floor = feet.below();
-    if (!world.getBlockState(floor).isFaceSturdy(world, floor, Direction.UP)) {
+    AABB body =
+        AABB.ofSize(
+            new Vec3(position.x, position.y + (double) player.getBbHeight() / 2.0, position.z),
+            player.getBbWidth(),
+            player.getBbHeight(),
+            player.getBbWidth());
+    AABB support = new AABB(body.minX, body.minY - 0.0625, body.minZ,
+        body.maxX, body.minY, body.maxZ);
+    if (!world.getBlockState(floor).isFaceSturdy(world, floor, Direction.UP)
+        && !world.getBlockCollisions(player, support).iterator().hasNext()) {
       return false;
     }
     for (BlockPos pos : List.of(floor, feet, feet.above())) {
@@ -1121,12 +1139,6 @@ public final class ShirokaiRaids implements ModInitializer {
           && !state.is(Blocks.POWDER_SNOW)) continue;
       return false;
     }
-    AABB body =
-        AABB.ofSize(
-            new Vec3(position.x, position.y + (double) player.getBbHeight() / 2.0, position.z),
-            player.getBbWidth(),
-            player.getBbHeight(),
-            player.getBbWidth());
     return body.minX >= world.getWorldBorder().getMinX()
         && body.maxX <= world.getWorldBorder().getMaxX()
         && body.minZ >= world.getWorldBorder().getMinZ()
@@ -1726,14 +1738,16 @@ public final class ShirokaiRaids implements ModInitializer {
           RaidMessages.msg("textos.saida_indisponivel_confira_a_persistencia", new Object[0]));
     }
     ServerPlayer player = source.getPlayer();
-    try {
-      RaidLegacyInventory.recover(player);
-    } catch (Exception error) {
-      return this.reply(source, error.getMessage());
-    }
     String key = player.getUUID().toString();
     RaidState.ReturnPosition origin = this.state.returns.get(key);
     if (origin == null) {
+      if (RaidLegacyInventory.pending(player) && RaidAuthentication.ready(player)) {
+        try {
+          RaidLegacyInventory.recover(player);
+        } catch (IOException error) {
+          return this.reply(source, error.getMessage());
+        }
+      }
       return this.reply(
           source,
           RaidMessages.msg("textos.voce_nao_entrou_na_raid_use_raid_entrar", new Object[0]));
@@ -1742,11 +1756,12 @@ public final class ShirokaiRaids implements ModInitializer {
     if (this.attemptReturn(player)) {
       return 1;
     }
-    return this.reply(source, RaidReturnFallback.pendingMessage(this, player));
+    return this.reply(source, pendingReturnMessage(this.returnAttempts.get(player.getUUID())));
   }
 
   private boolean returnDue(ServerPlayer player) {
     RaidState.ReturnPosition origin = this.state.returns.get(player.getUUID().toString());
+    if (origin == null) return false;
     boolean grant =
         this.state.captures.values().stream()
             .anyMatch(
@@ -1756,10 +1771,11 @@ public final class ShirokaiRaids implements ModInitializer {
                         && g.remaining > 0
                         && System.currentTimeMillis() < g.expiresAt);
     return RaidReturnPolicy.due(
-        origin != null,
+        true,
         this.reconnecting.contains(player.getUUID()),
-        origin != null && this.active != null && this.active.id.equals(origin.raid),
-        origin != null && this.victory != null && this.victory.raid.equals(origin.raid),
+        this.active != null && this.active.id.equals(origin.raid)
+            && this.inReturnArena(player, player.serverLevel(), player.position()),
+        this.victory != null && this.victory.raid.equals(origin.raid),
         this.captures != null && this.captures.active(player.getUUID()),
         grant);
   }
@@ -1815,141 +1831,243 @@ public final class ShirokaiRaids implements ModInitializer {
             mod.server.getCommands().getDispatcher(), command, mod.config.recoveryAuthCommands);
   }
 
-  /*
-   * WARNING - void declaration
-   */
-  private boolean returnFailure(ServerPlayer player, ReturnAttempt attempt, String reason) {
-    boolean notify;
-    if (RaidReturnFallback.trySpawn(this, player, reason)) {
-      return true;
-    }
-    boolean bl = notify = this.tick - attempt.notice >= 1200L;
+  private static final String WAITING_FOR_AUTH = "aguardando autenticação";
+
+  private boolean returnFailure(
+      ServerPlayer player, ReturnAttempt attempt, String reason, Exception error) {
+    boolean notify = this.tick - attempt.notice >= 1200L;
     if (notify || !reason.equals(attempt.reason)) {
-      LOG.warn("Retorno de raid pendente para {}: {}", (Object) player.getUUID(), (Object) reason);
+      if (error == null) {
+        LOG.warn("Retorno de raid pendente para {}: {}", player.getUUID(), reason);
+      } else {
+        LOG.warn("Retorno de raid pendente para {}: {}", player.getUUID(), reason, error);
+      }
     }
     attempt.reason = reason;
     if (notify) {
       attempt.notice = this.tick;
-      player.sendSystemMessage(
-          RaidMessages.chat(
-              "Retorno da raid pendente: "
-                  + (String) reason
-                  + ". Autenticação continua permitida; nova tentativa controlada ou a opção Sair da raid no /raid."));
+      player.sendSystemMessage(RaidMessages.chat(pendingReturnMessage(attempt)));
     }
     return false;
   }
 
+  private static String pendingReturnMessage(ReturnAttempt attempt) {
+    String reason = attempt == null ? "" : attempt.reason;
+    if (reason.equals(WAITING_FOR_AUTH)) {
+      return "Retorno pendente: aguardando autenticação. Faça login para continuar.";
+    }
+    return "Retorno pendente: "
+        + (reason.isBlank() ? "aguardando próxima tentativa" : reason)
+        + ". A recuperação será tentada novamente. Você pode acompanhar pelo menu /raid.";
+  }
+
   private boolean attemptReturn(ServerPlayer player) {
-    if (this.stopping) {
-      return false;
-    }
-    RaidState.ReturnPosition origin =
-        RaidReturnFallback.overrideOrigin(
-            this.state.returns.get(player.getUUID().toString()), player);
-    if (origin == null) {
-      return true;
-    }
-    ReturnAttempt attempt =
-        this.returnAttempts.computeIfAbsent(player.getUUID(), id -> new ReturnAttempt());
-    if (this.tick < attempt.next) {
+    if (this.stopping) return false;
+    UUID id = player.getUUID();
+    String key = id.toString();
+    RaidState.ReturnPosition origin = this.state.returns.get(key);
+    if (origin == null) return true;
+    ReturnAttempt attempt = this.returnAttempts.computeIfAbsent(id, ignored -> new ReturnAttempt());
+    if (this.tick < attempt.next
+        && (!WAITING_FOR_AUTH.equals(attempt.reason) || !RaidAuthentication.ready(player))) {
       return false;
     }
     attempt.next = this.tick + (long) this.config.recoveryRetrySeconds * 20L;
     if (!this.healthy) {
-      return this.returnFailure(player, attempt, "persistência indisponível");
+      return this.returnFailure(player, attempt, "persistência indisponível", null);
     }
     if (!RaidAuthentication.ready(player)) {
-      return this.returnFailure(player, attempt, "aguardando autenticação");
+      return this.returnFailure(player, attempt, WAITING_FOR_AUTH, null);
     }
     if (!player.isAlive() || player.isPassenger()) {
-      return this.returnFailure(player, attempt, "aguardando jogador vivo e fora de veículo");
+      return this.returnFailure(player, attempt, "aguardando jogador vivo e fora de veículo", null);
     }
+
+    String stage = "falha ao recuperar inventário legado";
     try {
-      block23:
-      {
-        block22:
-        {
-          ServerLevel world =
-              this.server.getLevel(
-                  ResourceKey.create(
-                      Registries.DIMENSION, ResourceLocation.parse(origin.dimension)));
-          if (world == null) {
-            return this.returnFailure(player, attempt, "dimensão de origem indisponível");
-          }
-          if (!Double.isFinite(origin.x + origin.y + origin.z)
-              || Math.abs(origin.x) > 2.9999984E7
-              || Math.abs(origin.z) > 2.9999984E7
-              || !Float.isFinite(origin.yaw + origin.pitch)
-              || origin.y <= (double) world.getMinBuildHeight()
-              || origin.y + (double) player.getBbHeight() >= (double) world.getMaxBuildHeight()
-              || !world
-                  .getWorldBorder()
-                  .isWithinBounds(BlockPos.containing(origin.x, origin.y, origin.z))) {
-            return this.returnFailure(player, attempt, "destino salvo inválido");
-          }
-          BlockPos feet = BlockPos.containing(origin.x, origin.y, origin.z);
-          world.getChunkAt(feet);
-          if (!this.safeBodyAt(world, player, new Vec3(origin.x, origin.y, origin.z), null, true)) {
-            return this.returnFailure(
-                player, attempt, "destino salvo sem piso seguro ou obstruído");
-          }
-          if (!GuardRaidAccess.canReturn(player, world, origin.x, origin.y, origin.z)) {
-            return this.returnFailure(
-                player, attempt, "entrada ou teleporte de retorno recusado pelo Guard");
-          }
-          RaidLegacyInventory.recover(player);
-          if (this.victory != null) {
-            this.victory.animation.removeViewer(player);
-          }
-          if (this.active != null) {
-            this.active.battles.leave(player.getUUID());
-            this.active.bar.removePlayer(player);
-          }
-          if (this.captures != null) {
-            this.captures.close(player, true);
-          }
-          if (BattleRegistry.getBattleByParticipatingPlayer(player) != null) {
-            return this.returnFailure(player, attempt, "outra batalha ainda está ativa");
-          }
-          player.closeContainer();
-          GuardRaidAccess.invalidate(player.getUUID());
-          boolean moved =
-              player.teleportTo(
-                  world, origin.x, origin.y, origin.z, Set.of(), origin.yaw, origin.pitch);
-          if (!moved || player.serverLevel() != world) break block22;
-          Vec3 vec3 = new Vec3(origin.x, origin.y, origin.z);
-          if (!(player.position().distanceToSqr(vec3) > 1.0E-8)) break block23;
-        }
-        return this.returnFailure(player, attempt, "teleporte recusado ou destino não confirmado");
+      RaidLegacyInventory.recover(player);
+      stage = "falha ao encerrar a sessão de raid";
+      if (this.victory != null) this.victory.animation.removeViewer(player);
+      if (this.active != null) {
+        this.active.battles.leave(id);
+        this.active.bar.removePlayer(player);
+      }
+      if (this.captures != null) this.captures.close(player, true);
+      if (BattleRegistry.getBattleByParticipatingPlayer(player) != null) {
+        return this.returnFailure(player, attempt, "outra batalha ainda está ativa", null);
+      }
+      player.closeContainer();
+
+      stage = "falha ao confirmar o teleporte de retorno";
+      if (attempt.arrived == null || !attempt.arrived.matches(player)
+          || this.returnDestinationProblem(player, attempt.arrived) != null) {
+        attempt.arrived = null;
+        attempt.fallback = false;
+        String problem = this.moveForReturn(player, origin, attempt);
+        if (problem != null) return this.returnFailure(player, attempt, problem, null);
       }
       player.fallDistance = 0.0f;
+
+      stage = "falha ao restaurar inventário da raid";
       RaidInventory.removeRaidBalls(player);
       RaidSessionInventory.restore(player);
+      stage = "falha ao confirmar a posição de retorno no arquivo do jogador";
       RaidReturnPersistence.saveAndVerify(this.server, player);
-      RaidState.ArenaExit exit = this.state.arenaExits.remove(player.getUUID().toString());
-      this.state.returns.remove(player.getUUID().toString());
+
+      stage = "falha ao salvar o registro de retorno da raid";
+      RaidState.ArenaExit exit = this.state.arenaExits.remove(key);
+      this.state.returns.remove(key);
       try {
         this.save();
       } catch (RuntimeException error) {
-        this.state.returns.put(player.getUUID().toString(), origin);
-        if (exit != null) {
-          this.state.arenaExits.put(player.getUUID().toString(), exit);
-        }
+        this.state.returns.put(key, origin);
+        if (exit != null) this.state.arenaExits.put(key, exit);
         throw error;
       }
-      this.reconnecting.remove(player.getUUID());
-      this.returnAttempts.remove(player.getUUID());
-      ShirokaiRaids.inventoryRestored(player);
-      player.sendSystemMessage(RaidMessages.chat(RaidMessages.msg("raid.retorno", new Object[0])));
-      return true;
     } catch (Exception error) {
-      LOG.debug(
-          "Tentativa de recuperação de retorno falhou para {}",
-          (Object) player.getUUID(),
-          (Object) error);
-      return this.returnFailure(
-          player, attempt, "falha ao recuperar/salvar retorno; dados preservados");
+      return this.returnFailure(player, attempt, stage + "; dados preservados", error);
     }
+
+    this.reconnecting.remove(id);
+    this.returnAttempts.remove(id);
+    try {
+      RaidSessionInventory.flush(player);
+    } catch (IOException | RuntimeException error) {
+      LOG.warn("Itens extras da raid preservados para {} após o retorno", id, error);
+    }
+    ShirokaiRaids.inventoryRestored(player);
+    if (attempt.fallback) {
+      player.sendSystemMessage(RaidMessages.chat("O local anterior estava indisponível. "
+          + "Seu retorno foi concluído em um local seguro."));
+    } else {
+      player.sendSystemMessage(RaidMessages.chat(RaidMessages.msg("raid.retorno", new Object[0])));
+    }
+    return true;
+  }
+
+  private String moveForReturn(
+      ServerPlayer player, RaidState.ReturnPosition origin, ReturnAttempt attempt) {
+    String problem = "destino salvo inválido";
+    ReturnLocation saved = this.returnLocation(origin);
+    if (saved != null) {
+      problem = this.returnDestinationProblem(player, saved);
+      if (problem == null) {
+        if (this.goToReturnLocation(player, saved)) {
+          attempt.arrived = saved;
+          return null;
+        }
+        problem = "teleporte recusado ou destino não confirmado";
+      }
+      ReturnLocation nearby = this.returnNearby(player, saved, false);
+      if (nearby != null) {
+        attempt.arrived = nearby;
+        attempt.fallback = true;
+        return null;
+      }
+    } else if (origin.dimension != null && ResourceLocation.tryParse(origin.dimension) != null
+        && this.server.getLevel(ResourceKey.create(Registries.DIMENSION,
+            ResourceLocation.parse(origin.dimension))) == null) {
+      problem = "dimensão de origem indisponível";
+    }
+
+    // A player already relocated outside the arena can finish restoring their items where they are.
+    ReturnLocation here = new ReturnLocation(player.serverLevel(), player.position(),
+        player.getYRot(), player.getXRot());
+    if (this.config.spawnConfigured && !this.inReturnArena(player, here.world, here.point)
+        && this.returnDestinationProblem(player, here) == null) {
+      attempt.arrived = here;
+      attempt.fallback = true;
+      return null;
+    }
+
+    var tried = new HashSet<ReturnLocation>();
+    if (saved != null) tried.add(saved);
+    for (RaidState.ReturnPosition spawn : RaidReturnFallback.spawns(player)) {
+      ReturnLocation target = this.returnLocation(spawn);
+      if (target == null || !tried.add(target)) continue;
+      ReturnLocation arrival = this.returnDestinationProblem(player, target) == null
+              && !this.inReturnArena(player, target.world, target.point)
+              && this.goToReturnLocation(player, target)
+          ? target : this.returnNearby(player, target, true);
+      if (arrival != null) {
+        attempt.arrived = arrival;
+        attempt.fallback = true;
+        return null;
+      }
+    }
+    return problem;
+  }
+
+  private ReturnLocation returnLocation(RaidState.ReturnPosition position) {
+    if (position.dimension == null
+        || !Double.isFinite(position.x + position.y + position.z)
+        || Math.abs(position.x) > 2.9999984E7
+        || Math.abs(position.z) > 2.9999984E7
+        || !Float.isFinite(position.yaw)
+        || !Float.isFinite(position.pitch)) return null;
+    ResourceLocation dimension = ResourceLocation.tryParse(position.dimension);
+    if (dimension == null) return null;
+    ServerLevel world = this.server.getLevel(ResourceKey.create(Registries.DIMENSION, dimension));
+    return world == null ? null : new ReturnLocation(world,
+        new Vec3(position.x, position.y, position.z), position.yaw, position.pitch);
+  }
+
+  private String returnDestinationProblem(ServerPlayer player, ReturnLocation location) {
+    ServerLevel world = location.world;
+    Vec3 point = location.point;
+    BlockPos feet = BlockPos.containing(point);
+    if (point.y <= world.getMinBuildHeight()
+        || point.y + player.getBbHeight() >= world.getMaxBuildHeight()
+        || !world.getWorldBorder().isWithinBounds(feet)) {
+      return "destino salvo inválido";
+    }
+    world.getChunkAt(feet);
+    if (!this.safeBodyAt(world, player, point, null, true)) {
+      return "destino salvo sem piso seguro ou obstruído";
+    }
+    if (!GuardRaidAccess.canReturn(player, world, point.x, point.y, point.z)) {
+      return "entrada ou teleporte de retorno recusado pelo Guard";
+    }
+    return null;
+  }
+
+  private ReturnLocation returnNearby(ServerPlayer player, ReturnLocation target, boolean spawn) {
+    int refused = 0;
+    for (Vec3 point : RaidReturnFallback.nearby(target.point)) {
+      var candidate = new ReturnLocation(target.world, point, target.yaw, target.pitch);
+      if ((spawn && this.inReturnArena(player, candidate.world, point))
+          || this.returnDestinationProblem(player, candidate) != null) continue;
+      if (this.goToReturnLocation(player, candidate)) return candidate;
+      if (++refused >= 8) break;
+    }
+    return null;
+  }
+
+  private boolean inReturnArena(ServerPlayer player, ServerLevel world, Vec3 point) {
+    String dimension = world.dimension().location().toString();
+    RaidState.ArenaExit exit = this.state.arenaExits.get(player.getUUID().toString());
+    return (this.config.spawnConfigured
+            && this.config.dimension.equals(dimension)
+            && nearRaidColumn(point, this.config.x, this.config.z, this.config.arenaRadius))
+        || (this.config.entry.configured
+            && this.config.entry.dimension.equals(dimension)
+            && nearRaidColumn(point, this.config.entry.x, this.config.entry.z, this.config.arenaRadius))
+        || (exit != null && exit.dimension.equals(dimension)
+            && nearRaidColumn(point, exit.x, exit.z, exit.radius));
+  }
+
+  private static boolean nearRaidColumn(Vec3 point, double x, double z, double radius) {
+    double dx = point.x - x;
+    double dz = point.z - z;
+    return dx * dx + dz * dz <= radius * radius;
+  }
+
+  private boolean goToReturnLocation(ServerPlayer player, ReturnLocation arrival) {
+    if (arrival.matches(player)) return true;
+    GuardRaidAccess.invalidate(player.getUUID());
+    return player.teleportTo(arrival.world, arrival.point.x, arrival.point.y, arrival.point.z,
+            Set.of(), arrival.yaw, arrival.pitch)
+        && arrival.matches(player);
   }
 
   private int damage(CommandSourceStack source) {
@@ -2685,7 +2803,15 @@ public final class ShirokaiRaids implements ModInitializer {
 
   private record Victory(String raid, Set<UUID> present, RaidVictoryTransition animation) {}
 
+  private record ReturnLocation(ServerLevel world, Vec3 point, float yaw, float pitch) {
+    boolean matches(ServerPlayer player) {
+      return player.serverLevel() == world && player.position().distanceToSqr(point) <= 1.0E-8;
+    }
+  }
+
   private static final class ReturnAttempt {
+    ReturnLocation arrived;
+    boolean fallback;
     long next;
     long notice = -4611686018427387904L;
     String reason = "";

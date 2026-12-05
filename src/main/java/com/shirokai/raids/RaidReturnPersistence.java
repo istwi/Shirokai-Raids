@@ -7,27 +7,32 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.NbtAccounter;
 import net.minecraft.nbt.NbtIo;
+import net.minecraft.nbt.Tag;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.level.storage.LevelResource;
+import net.minecraft.world.phys.Vec3;
 
 final class RaidReturnPersistence {
   RaidReturnPersistence() {}
 
   static void saveAndVerify(MinecraftServer server, ServerPlayer player) throws IOException {
-    ((PlayerListAccessor) ((Object) server.getPlayerList())).shirokaiSavePlayer(player);
+    Vec3 expected = player.position();
+    String dimension = player.serverLevel().dimension().location().toString();
+    ((PlayerListAccessor) server.getPlayerList()).shirokaiSavePlayer(player);
     Path file =
         server
-            .getWorldPath(LevelResource.ROOT)
-            .resolve("playerdata/" + String.valueOf(player.getUUID()) + ".dat");
+            .getWorldPath(LevelResource.PLAYER_DATA_DIR)
+            .resolve(player.getUUID() + ".dat");
     CompoundTag saved = NbtIo.readCompressed(file, NbtAccounter.unlimitedHeap());
-    ListTag pos = saved.getList("Pos", 6);
-    if (!saved.getString("Dimension").equals(player.serverLevel().dimension().location().toString())
-        || pos.size() != 3
-        || Math.abs(pos.getDouble(0) - player.getX()) > 1.0E-6
-        || Math.abs(pos.getDouble(1) - player.getY()) > 1.0E-6
-        || Math.abs(pos.getDouble(2) - player.getZ()) > 1.0E-6) {
-      throw new IOException("Posição de retorno não confirmada em playerdata; origem preservada");
+    if (saved == null) throw new IOException("Arquivo do jogador ausente após o salvamento");
+    ListTag pos = saved.getList("Pos", Tag.TAG_DOUBLE);
+    if (dimension.equals(saved.getString("Dimension")) && pos.size() == 3) {
+      Vec3 actual = new Vec3(pos.getDouble(0), pos.getDouble(1), pos.getDouble(2));
+      if (actual.distanceToSqr(expected) <= 1.0E-12
+          && dimension.equals(player.serverLevel().dimension().location().toString())
+          && player.position().distanceToSqr(expected) <= 1.0E-12) return;
     }
+    throw new IOException("Posição de retorno não confirmada em playerdata; origem preservada");
   }
 }

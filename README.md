@@ -1,9 +1,9 @@
 # Zorykai Raids
 
 Mod de raids cooperativas para **Minecraft 1.21.1**, **Fabric**, **Java 21** e
-**Cobblemon 1.8.3**. Versão atual: **0.1.35-inventory.1**.
+**Cobblemon 1.8.3**. Versão atual **0.1.35-inventory.9**.
 
-[Baixar o JAR](releases/Zorykai-Raids-0.1.35-inventory.1-fabric-1.21.1.jar) ·
+[Baixar o JAR](releases/Zorykai-Raids-0.1.35-inventory.9-fabric-1.21.1.jar) ·
 [Checksum](releases/SHA256SUMS) · [Validação](docs/VALIDACAO.md) ·
 [Testes de queda e desconexão](docs/tests/2026-12-01-crash/RELATORIO.md)
 
@@ -40,6 +40,9 @@ arena é acessada com o inventário vazio. Na saída, os slots, armadura e mão 
 são restaurados antes de entregar os prêmios já ganhos.
 Se faltar espaço, a entrega fica pendente e tenta novamente.
 Sair antes do fim mantém o dano registrado para a premiação quando o boss for derrotado.
+
+Se o destino salvo estiver indisponível, a recuperação procura um local seguro nas proximidades e depois entre os spawns disponíveis. Quem já está em um local seguro fora da arena pode concluir a recuperação ali. O menu `/raid` mostra **Recuperar retorno** enquanto houver uma saída pendente. A próxima entrada é liberada depois de confirmar o inventário e a posição no arquivo do jogador. Uma falha de gravação aparece no console com a etapa que falhou.
+
 Itens e fragmentos têm a quantidade reduzida pela metade, arredondada para cima,
 e no máximo duas recompensas físicas são reservadas por jogador/raid,
 considerando também os drops legados. Moedas não ocupam essas duas posições.
@@ -57,13 +60,13 @@ Com JDK 21 completo:
 
 ```sh
 ./gradlew clean build
-python3 scripts/verify_jar.py --version 0.1.35-inventory.1
+python3 scripts/verify_jar.py --version 0.1.35-inventory.9
 ```
 
 No Windows, use `gradlew.bat clean build`. O resultado fica em:
 
 ```text
-build/libs/Zorykai-Raids-0.1.35-inventory.1-fabric-1.21.1.jar
+build/libs/Zorykai-Raids-0.1.35-inventory.9-fabric-1.21.1.jar
 ```
 
 A compilação usa diretamente `src/` e não depende de JARs de versões antigas.

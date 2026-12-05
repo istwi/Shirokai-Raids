@@ -1,5 +1,6 @@
 package com.shirokai.raids;
 
+import java.lang.reflect.Method;
 import java.util.Set;
 import java.util.UUID;
 import net.fabricmc.loader.api.FabricLoader;
@@ -61,16 +62,16 @@ final class GuardRaidAccess {
       return true;
     }
     try {
-      return (Boolean)
-          Class.forName("dev.shirokai.guard.api.GuardEntryApi")
-              .getMethod(
-                  "canReturnFromRaid",
-                  UUID.class,
-                  String.class,
-                  Double.TYPE,
-                  Double.TYPE,
-                  Double.TYPE)
-              .invoke(null, player.getUUID(), world.dimension().location().toString(), x, y, z);
+      Class<?> api = Class.forName("dev.shirokai.guard.api.GuardEntryApi");
+      Class<?>[] signature = {UUID.class, String.class, double.class, double.class, double.class};
+      Method check;
+      try {
+        check = api.getMethod("canReturnFromRaid", signature);
+      } catch (NoSuchMethodException olderGuard) {
+        check = api.getMethod("canTeleport", signature);
+      }
+      return (Boolean) check.invoke(
+          null, player.getUUID(), world.dimension().location().toString(), x, y, z);
     } catch (LinkageError | ReflectiveOperationException error) {
       return false;
     }

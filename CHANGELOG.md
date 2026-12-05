@@ -1,5 +1,12 @@
 # Alterações
 
+## 0.1.35-inventory.9
+
+- Recupera retornos pendentes em locais seguros próximos da origem ou no spawn e permite concluir a recuperação onde o jogador já está seguro fora da arena.
+- Retoma o salvamento após um teleporte confirmado e preserva o inventário e a origem quando há falha de gravação.
+- Reconhece a autenticação no EasyAuth atual e nas versões que usam a interface PlayerAuth anterior.
+- Exibe **Recuperar retorno** no menu /raid enquanto a próxima entrada aguarda a recuperação.
+
 ## 0.1.35-inventory.1
 
 - Entrada com itens: inventário principal, hotbar, armadura e mão secundária ficam guardados em playerdata.

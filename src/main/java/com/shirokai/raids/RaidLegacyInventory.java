@@ -9,6 +9,7 @@ import net.minecraft.nbt.NbtAccounter;
 import net.minecraft.nbt.NbtIo;
 import net.minecraft.nbt.Tag;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.storage.LevelResource;
 
@@ -46,9 +47,19 @@ public final class RaidLegacyInventory {
         continue;
       throw new IOException("Item legado indisponível; backup preservado.");
     }
-    for (int i = 0; i < p.getInventory().getContainerSize(); ++i) {
-      ItemStack stack = p.getInventory().getItem(i);
-      if (stack.isEmpty() || RaidCapture.isBall(stack)) continue;
+    Inventory inventory = p.getInventory();
+    Inventory expected = new Inventory(p);
+    expected.load(items);
+    boolean hasItems = false;
+    boolean matchesBackup = true;
+    for (int slot = 0; slot < inventory.getContainerSize(); slot++) {
+      ItemStack stack = inventory.getItem(slot);
+      if (RaidCapture.isBall(stack)) stack = ItemStack.EMPTY;
+      hasItems |= !stack.isEmpty();
+      matchesBackup &= ItemStack.matches(stack, expected.getItem(slot));
+    }
+    // Older versions could save the reinstated items while leaving the recovery marker set.
+    if (hasItems && !matchesBackup) {
       throw new IOException(
           "Inventário atual não está vazio; backup legado preservado sem sobrescrever itens.");
     }
@@ -56,13 +67,15 @@ public final class RaidLegacyInventory {
         && !RaidCapture.isBall(p.containerMenu.getCarried())) {
       throw new IOException("Esvazie o cursor para recuperar o inventário legado.");
     }
-    RaidInventory.removeRaidBalls(p);
-    p.getInventory().load(items);
-    p.getInventory().selected = old.getInt("Selected");
-    access.shirokaiInventory(null);
-    RaidInventory.sync(p);
+    ListTag before = inventory.save(new ListTag());
+    int previousSelection = inventory.selected;
     try {
-      ((PlayerListAccessor) ((Object) p.server.getPlayerList())).shirokaiSavePlayer(p);
+      RaidInventory.removeRaidBalls(p);
+      inventory.load(items);
+      inventory.selected = old.getInt("Selected");
+      access.shirokaiInventory(null);
+      RaidInventory.sync(p);
+      ((PlayerListAccessor) p.server.getPlayerList()).shirokaiSavePlayer(p);
       CompoundTag saved =
           NbtIo.readCompressed(
               p.server
@@ -71,11 +84,15 @@ public final class RaidLegacyInventory {
               NbtAccounter.unlimitedHeap());
       if (saved == null
           || saved.contains(KEY)
-          || !saved.getList("Inventory", 10).equals(p.getInventory().save(new ListTag()))) {
+          || saved.getInt("SelectedItemSlot") != inventory.selected
+          || !saved.getList("Inventory", Tag.TAG_COMPOUND).equals(inventory.save(new ListTag()))) {
         throw new IOException("Recuperação legada não confirmada em disco.");
       }
-    } catch (IOException error) {
+    } catch (IOException | RuntimeException error) {
+      inventory.load(before);
+      inventory.selected = previousSelection;
       access.shirokaiInventory(old);
+      RaidInventory.sync(p);
       throw error;
     }
   }

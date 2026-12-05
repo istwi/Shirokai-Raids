@@ -46,7 +46,7 @@ public final class ExitRewardsIntegration implements ModInitializer {
   }
 
   Object get(Object owner, String name) throws Exception {
-    return RaidReturnFallback.field(owner, name);
+    return RaidIntegrationAccess.field(owner, name);
   }
 
   Object call(Object owner, String name, Class<?>[] types, Object... args) throws Exception {
@@ -139,14 +139,14 @@ public final class ExitRewardsIntegration implements ModInitializer {
       reward = null;
       settings.integrations.legacyItems = true;
       var active = get(mod, "active");
-      RaidReturnFallback.field(active, "rewardSettings", settings);
+      RaidIntegrationAccess.field(active, "rewardSettings", settings);
       var table = RaidConfig.Rewards.defaults();
       var tier = new RaidConfig.RewardTier("proof", 0, 100, 0, 0, 0);
       tier.rarityChances = Map.of("common", 100);
       table.tiers = List.of(tier);
       table.itemPools =
           Map.of("common", List.of(new RaidConfig.Reward("minecraft:emerald", 6, 6, 100)));
-      RaidReturnFallback.field(active, "legacyRewards", table);
+      RaidIntegrationAccess.field(active, "legacyRewards", table);
       var health = (com.shirokai.raids.core.RaidCombatCoordinator) get(active, "health");
       ((RaidDamageTracker) get(active, "damage"))
           .record(
@@ -217,8 +217,8 @@ public final class ExitRewardsIntegration implements ModInitializer {
       switch (scenario) {
         case 0 -> {
           // Exercise the delayed success branch used by the real capture callback.
-          RaidReturnFallback.field(session, "result", RaidCapture.Outcome.CAPTURED);
-          RaidReturnFallback.field(session, "finishAt", 0L);
+          RaidIntegrationAccess.field(session, "result", RaidCapture.Outcome.CAPTURED);
+          RaidIntegrationAccess.field(session, "finishAt", 0L);
           captures.tick(System.currentTimeMillis());
         }
         case 1 -> captures.tick(Long.MAX_VALUE);
@@ -245,7 +245,7 @@ public final class ExitRewardsIntegration implements ModInitializer {
           ((TraditionalRaidBattles) get(get(mod, "active"), "battles")).tick();
         }
         case 6 -> {
-          RaidReturnFallback.field(get(mod, "active"), "ends", 0L);
+          RaidIntegrationAccess.field(get(mod, "active"), "ends", 0L);
         }
       }
       triggered = true;
