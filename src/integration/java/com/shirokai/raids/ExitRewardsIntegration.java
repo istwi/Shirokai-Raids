@@ -225,9 +225,15 @@ public final class ExitRewardsIntegration implements ModInitializer {
         case 2 -> {
           var battle = (PokemonBattle) get(session, "battle");
           check(battle != null, "native capture battle created");
+          var grant = (RaidState.CaptureGrant) get(session, "grant");
+          long deadline = grant.expiresAt;
+          int balls = grant.remaining;
+          Cobblemon.INSTANCE.getStorage().getParty(player).get(0).setCurrentHealth(0);
           battle.stop();
           captures.tick(System.currentTimeMillis());
-          check(!captures.active(player.getUUID()), "defeated capture session closes immediately");
+          check(captures.active(player.getUUID()), "defeated player can heal in capture arena");
+          check(grant.expiresAt == deadline && grant.remaining == balls,
+              "defeat preserves capture deadline and ball budget");
         }
         case 3 -> captures.close(player, RaidCapture.Outcome.NO_BALLS);
         case 4, 7 -> {
@@ -241,6 +247,7 @@ public final class ExitRewardsIntegration implements ModInitializer {
               com.cobblemon.mod.common.battles.BattleRegistry.getBattleByParticipatingPlayer(
                   player);
           check(battle != null, "native boss battle created");
+          Cobblemon.INSTANCE.getStorage().getParty(player).get(0).setCurrentHealth(0);
           battle.stop();
           ((TraditionalRaidBattles) get(get(mod, "active"), "battles")).tick();
         }
@@ -249,6 +256,18 @@ public final class ExitRewardsIntegration implements ModInitializer {
         }
       }
       triggered = true;
+    }
+    if (triggered && (scenario == 2 || scenario == 5) && !freed) {
+      if (ticks - started < 60) return;
+      check(ShirokaiRaids.participating(player), "team defeat retains arena participation");
+      check(!ShirokaiRaids.returnPending(player.getUUID()), "team defeat does not schedule home return");
+      check(player.position().distanceToSqr(new Vec3(100.5, 200, 100.5)) > 1,
+          "defeated player remains away from original home position");
+      Cobblemon.INSTANCE.getStorage().getParty(player).get(0).heal();
+      check(Cobblemon.INSTANCE.getStorage().getParty(player).get(0).getCurrentHealth() > 0,
+          "party can heal before leaving the arena");
+      server.getCommands().performPrefixedCommand(player.createCommandSourceStack(), "raid sair");
+      freed = true;
     }
     if (!triggered || ShirokaiRaids.participating(player)) return;
     if (!returned) {

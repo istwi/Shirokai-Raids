@@ -1572,14 +1572,8 @@ public final class ShirokaiRaids implements ModInitializer {
               player ->
                   this.inArena((ServerPlayer) player)
                       && this.joinedCurrentRaid((ServerPlayer) player));
-      candidate.battles.onBattleEnded(
-          player ->
-              this.server.execute(
-                  () -> {
-                    if (this.active == candidate && this.joinedCurrentRaid(player)) {
-                      this.reconnecting.add(player.getUUID());
-                    }
-                  }));
+      // An individual defeat ends only the battle, not the player's arena visit.
+      // Return recovery is reserved for disconnects, explicit exits and raid completion.
       this.active = candidate;
       RaidPresentation.glow(entity, false);
       if (!world.addFreshEntity(entity)) {

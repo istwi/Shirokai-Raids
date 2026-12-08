@@ -636,7 +636,8 @@ public final class RaidCapture {
         continue;
       }
       if (session.battle != null && session.battle.getEnded() && session.flight == null) {
-        this.close(player, Outcome.BATTLE_ENDED);
+        // Keep the capture deadline and ball budget while the player heals/reselects.
+        this.pause(session);
         continue;
       }
       if (session.flight == null
