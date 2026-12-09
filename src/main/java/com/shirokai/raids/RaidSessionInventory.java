@@ -2,7 +2,9 @@ package com.shirokai.raids;
 
 import com.shirokai.raids.mixin.PlayerListAccessor;
 import java.io.IOException;
+import java.util.HashMap;
 import java.util.HashSet;
+import java.util.Map;
 import net.minecraft.nbt.*;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.item.ItemStack;
@@ -164,12 +166,50 @@ public final class RaidSessionInventory {
                 .resolve(player.getUUID() + ".dat"),
             NbtAccounter.unlimitedHeap());
     var expected = data(player);
-    if (disk == null
-        || !disk.getList("Inventory", Tag.TAG_COMPOUND)
-            .equals(player.getInventory().save(new ListTag()))
-        || disk.getInt("SelectedItemSlot") != player.getInventory().selected
-        || (expected == null ? disk.contains(KEY) : !expected.equals(disk.get(KEY)))) {
-      throw new IOException("Inventário não confirmado em disco; recuperação preservada.");
+    if (disk == null) throw new IOException("Inventário não confirmado em disco: playerdata ausente; recuperação preservada.");
+    if (!disk.contains("Inventory", Tag.TAG_LIST))
+      throw new IOException("Inventário não confirmado em disco: lista Inventory ausente; recuperação preservada.");
+    if (!disk.getList("Inventory", Tag.TAG_COMPOUND).equals(disk.get("Inventory")))
+      throw new IOException("Inventário não confirmado em disco: lista Inventory com tipo inválido; recuperação preservada.");
+    String inventoryProblem = inventoryDifference(player, disk.getList("Inventory", Tag.TAG_COMPOUND));
+    if (inventoryProblem != null)
+      throw new IOException("Inventário não confirmado em disco: " + inventoryProblem + "; recuperação preservada.");
+    if (!disk.contains("SelectedItemSlot", Tag.TAG_INT)
+        || disk.getInt("SelectedItemSlot") != player.getInventory().selected)
+      throw new IOException("Inventário não confirmado em disco: SelectedItemSlot divergente (disco="
+          + (disk.contains("SelectedItemSlot", Tag.TAG_INT) ? disk.getInt("SelectedItemSlot") : "ausente")
+          + ", memória=" + player.getInventory().selected + "); recuperação preservada.");
+    if (expected == null ? disk.contains(KEY) : !expected.equals(disk.get(KEY)))
+      throw new IOException("Inventário não confirmado em disco: marcador de recuperação divergente (memória="
+          + (expected == null ? "ausente" : expected.getBoolean("Restored") ? "restaurado" : "pendente")
+          + ", disco=" + (!disk.contains(KEY) ? "ausente" : disk.getCompound(KEY).getBoolean("Restored") ? "restaurado" : "pendente")
+          + "); recuperação preservada.");
+  }
+
+  /** Compare persisted slot, count and all decoded components, independent of NBT entry order. */
+  static String inventoryDifference(ServerPlayer player, ListTag disk) {
+    Map<Integer, ItemStack> slots = new HashMap<>();
+    for (Tag entry : disk) {
+      if (!(entry instanceof CompoundTag item) || !item.contains("Slot", Tag.TAG_BYTE))
+        return "entrada Inventory sem slot válido";
+      int slot = item.getByte("Slot") & 255;
+      if (!(slot < 36 || slot >= 100 && slot <= 103 || slot == 150) || slots.containsKey(slot))
+        return "slot Inventory inválido ou duplicado: " + slot;
+      var parsed = ItemStack.parse(player.registryAccess(), item);
+      if (parsed.isEmpty() || parsed.get().isEmpty()) return "item Inventory ilegível no slot " + slot;
+      slots.put(slot, parsed.get());
     }
+    var live = player.getInventory().save(new ListTag());
+    if (slots.size() != live.size()) return "quantidade de slots divergente (disco=" + slots.size() + ", memória=" + live.size() + ")";
+    for (Tag entry : live) {
+      var item = (CompoundTag) entry;
+      int slot = item.getByte("Slot") & 255;
+      ItemStack saved = slots.get(slot);
+      if (saved == null) return "slot ausente no disco: " + slot;
+      var current = ItemStack.parse(player.registryAccess(), item);
+      if (current.isEmpty() || !ItemStack.matches(saved, current.get()))
+        return "item ou componentes divergentes no slot " + slot;
+    }
+    return null;
   }
 }

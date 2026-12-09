@@ -125,6 +125,14 @@ public final class SessionInventoryIntegration implements ModInitializer {
     check(
         contents(p).equals(expected) && p.getInventory().selected == 7,
         "Exact slots, components, armor, offhand and selection restored");
+    var reversed = new ListTag();
+    for (int i = expected.size() - 1; i >= 0; i--) reversed.add(expected.get(i).copy());
+    check(RaidSessionInventory.inventoryDifference(p, reversed) == null,
+        "Disk validation accepts identical items in a different NBT list order");
+    var changed = reversed.copy();
+    changed.getCompound(0).putInt("count", 2);
+    check(RaidSessionInventory.inventoryDifference(p, changed) != null,
+        "Disk validation rejects changed item contents");
     RaidSessionInventory.restore(p);
     check(contents(p).equals(expected), "Repeated restore does not duplicate original items");
     RaidSessionInventory.flush(p);

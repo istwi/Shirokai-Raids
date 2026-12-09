@@ -246,6 +246,10 @@ public final class ShirokaiRaids implements ModInitializer {
           admin.then(
               Commands.literal("menu")
                   .executes(c -> this.adminRewardMenu((CommandSourceStack) c.getSource(), null)));
+          admin.then(Commands.literal("recuperar-inventario")
+              .then(Commands.argument("jogador", StringArgumentType.word())
+                  .executes(c -> this.recoverInventory(c.getSource(),
+                      StringArgumentType.getString(c, "jogador")))));
           admin.then(
               ((LiteralArgumentBuilder)
                       Commands.literal("recompensas")
@@ -1006,10 +1010,17 @@ public final class ShirokaiRaids implements ModInitializer {
     }
     try {
       RaidLegacyInventory.recover(player);
+      if (RaidSessionInventory.data(player) != null) {
+        RaidSessionInventory.flush(player);
+        if (RaidSessionInventory.data(player) != null)
+          throw new IOException("Itens pendentes aguardam espaço no inventário; libere espaço e tente novamente.");
+      }
       RaidInventory.requireEmpty(player);
     } catch (IOException error) {
-      LOG.warn("Recuperação do inventário legado pendente para {}", player.getUUID(), error);
-      return this.reply(source, error.getMessage());
+      LOG.warn("Recuperação do inventário pendente para {}", player.getUUID(), error);
+      this.recordInventoryProblem(player, error);
+      return this.reply(source, "Entrada suspensa: " + error.getMessage()
+          + " Diagnóstico em config/shirokai-raids/inventory-recovery/.");
     } catch (IllegalStateException error) {
       return this.reply(source, error.getMessage());
     }
@@ -2704,6 +2715,43 @@ public final class ShirokaiRaids implements ModInitializer {
                     + RaidAutomaticCatalog.slotsUntilSpecial(this.state.automaticRaidStarts)
                     + " raid(s)."));
     return 1;
+  }
+
+  private int recoverInventory(CommandSourceStack source, String name) {
+    ServerPlayer player = this.server.getPlayerList().getPlayerByName(name);
+    if (player == null) return this.reply(source, "Jogador precisa estar online.");
+    if (ShirokaiRaids.participating(player))
+      return this.reply(source, "Jogador ainda participa da raid; conclua o retorno primeiro.");
+    if (this.state.returns.containsKey(player.getUUID().toString()) && !this.attemptReturn(player))
+      return this.reply(source, "Retorno pendente; inventário preservado. Consulte o log.");
+    try {
+      RaidLegacyInventory.recover(player);
+      RaidSessionInventory.flush(player);
+      if (RaidSessionInventory.data(player) != null || RaidLegacyInventory.pending(player))
+        return this.reply(source, "Ainda há itens pendentes. Libere espaço e tente novamente.");
+      return this.reply(source, "Inventário confirmado; jogador pode entrar na próxima raid.");
+    } catch (Exception error) {
+      LOG.warn("Recuperação manual do inventário pendente para {}", player.getUUID(), error);
+      this.recordInventoryProblem(player, error);
+      return this.reply(source, "Recuperação pendente: " + error.getMessage()
+          + " Diagnóstico em config/shirokai-raids/inventory-recovery/.");
+    }
+  }
+
+  private void recordInventoryProblem(ServerPlayer player, Exception error) {
+    try {
+      Path directory = this.configDir.resolve("inventory-recovery");
+      Files.createDirectories(directory);
+      String reason = String.valueOf(error.getMessage()).replace('\n', ' ').replace('\r', ' ');
+      String line = java.time.Instant.now() + " jogador=" + player.getUUID()
+          + " tipo=" + error.getClass().getSimpleName() + " motivo=" + reason
+          + " marcador=" + (RaidSessionInventory.data(player) == null ? "ausente" : "pendente")
+          + " retorno=" + this.state.returns.containsKey(player.getUUID().toString()) + "\n";
+      Files.writeString(directory.resolve(player.getUUID() + ".log"), line,
+          java.nio.file.StandardOpenOption.CREATE, java.nio.file.StandardOpenOption.APPEND);
+    } catch (IOException loggingError) {
+      LOG.warn("Não foi possível gravar diagnóstico do inventário de {}", player.getUUID(), loggingError);
+    }
   }
 
   private void retryRewards() {
